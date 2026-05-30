@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}SIP Course Catalog 2026-27 – MITAOE{% endblock %}
+{% block extra_head %}
+<style>
+.part-banner { border-radius:12px; color:#fff; padding:1.2rem 1.5rem; margin-bottom:1.5rem; }
+.part-banner.A { background: linear-gradient(135deg,#1a3c6e,#2d5fa8); }
+.part-banner.B { background: linear-gradient(135deg,#6f42c1,#9561e2); }
+.part-banner.C { background: linear-gradient(135deg,#e85d04,#f48c06); }
+.course-card { border:none; border-radius:12px; box-shadow:0 2px 10px rgba(0,0,0,.08);
+               transition:transform .15s; height:100%; }
+.course-card:hover { transform:translateY(-3px); }
+.provider-badge { font-size:.72rem; padding:.3rem .7rem; border-radius:20px; font-weight:600; }
+.hours-badge { font-size:.8rem; font-weight:700; }
+.mandatory-stripe { background:repeating-linear-gradient(45deg,#fff9e6,#fff9e6 10px,#fff3cd 10px,#fff3cd 20px); }
+.or-divider { display:flex; align-items:center; gap:1rem; margin:1.5rem 0; }
+.or-divider::before, .or-divider::after { content:''; flex:1; height:2px; background:#dee2e6; }
+.or-divider span { font-weight:700; color:#6c757d; background:#f4f7fc; padding:.2rem .8rem; border-radius:20px; }
+</style>
+{% endblock %}
+{% block nav_items %}
+<li class="nav-item"><a class="nav-link text-white" href="/student/login"><i class="bi bi-person"></i> Student Login</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/mentor/login"><i class="bi bi-person-badge"></i> Mentor Login</a></li>
+{% endblock %}
+
+{% block content %}
+{# ─── Header ─────────────────────────────────────────────────────── #}
+<div class="text-center mb-4">
+  <h3 class="fw-bold" style="color:var(--primary)">SIP Course Catalog 2026-27</h3>
+  <p class="text-muted mb-1">MIT Academy of Engineering &nbsp;|&nbsp; CSE – AI &amp; ML Department</p>
+  <div class="d-flex justify-content-center gap-3 flex-wrap mt-2">
+    <span class="badge rounded-pill bg-primary px-3 py-2">📘 Part A — 50 Hours (Mandatory)</span>
+    <span class="badge rounded-pill px-3 py-2" style="background:#6f42c1">📗 Part B — 50 Hours (Select One)</span>
+    <span class="badge rounded-pill px-3 py-2" style="background:#e85d04">📙 Part C — 30-40 Hours (Select One)</span>
+    <span class="badge rounded-pill bg-dark px-3 py-2">⏱ Total: {{ sip_summary.total_hours }}</span>
+  </div>
+</div>
+
+{# ═══════════════════════════════════════════════════════════════════
+   PART A
+═══════════════════════════════════════════════════════════════════ #}
+<div class="part-banner A d-flex flex-wrap justify-content-between align-items-start gap-3">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="badge bg-warning text-dark fs-6">Part A</span>
+      <span class="fw-bold fs-5">Mandatory — 50 Hours</span>
+    </div>
+    <div style="opacity:.85">Compulsory for ALL SY &amp; TY BTech Students</div>
+  </div>
+  <div class="text-end">
+    <div class="badge bg-danger px-3 py-2">⏰ Deadline: {{ part_a_course.deadline }}</div>
+  </div>
+</div>
+
+<div class="card mandatory-stripe mb-5">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap gap-3 align-items-start">
+      <div class="flex-grow-1">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="provider-badge" style="background:#1a3c6e20;color:#1a3c6e">{{ part_a_course.provider }}</span>
+          <span class="badge bg-warning text-dark hours-badge">{{ part_a_course.hours }} hrs</span>
+        </div>
+        <h5 class="fw-bold mb-1">{{ part_a_course.title }}</h5>
+        <p class="text-muted small mb-3">{{ part_a_course.subtitle }}</p>
+        <div class="alert alert-warning py-2 mb-3">
+          <i class="bi bi-info-circle me-2"></i>{{ part_a_course.note }}
+        </div>
+      </div>
+      <div class="text-center" style="min-width:160px">
+        <a href="{{ part_a_course.enrollment_link }}" target="_blank"
+           class="btn btn-warning btn-lg w-100 mb-2">
+          <i class="bi bi-box-arrow-up-right me-1"></i>Enroll Now
+        </a>
+        <small class="text-muted">Google Sheet Enrollment</small>
+      </div>
+    </div>
+    <div class="row g-3 mt-1">
+      <div class="col-md-4 col-6">
+        <div class="border rounded p-3 text-center">
+          <div class="fw-bold text-primary fs-4">50</div>
+          <small class="text-muted">Hours (with Project)</small>
+        </div>
+      </div>
+      <div class="col-md-4 col-6">
+        <div class="border rounded p-3 text-center">
+          <div class="fw-bold text-warning fs-5">⏰</div>
+          <small class="text-muted">Deadline: {{ part_a_course.deadline }}</small>
+        </div>
+      </div>
+      <div class="col-md-4 col-6">
+        <div class="border rounded p-3 text-center">
+          <div class="fw-bold text-danger fs-5">📋</div>
+          <small class="text-muted">Mandatory for ALL</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ═══════════════════════════════════════════════════════════════════
+   PART B
+═══════════════════════════════════════════════════════════════════ #}
+<div class="part-banner B d-flex flex-wrap justify-content-between align-items-start gap-3">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="badge" style="background:#fff;color:#6f42c1;font-size:.9rem">Part B</span>
+      <span class="fw-bold fs-5">Select ONE Option — 50 Hours</span>
+    </div>
+    <div style="opacity:.85">Choose Cisco NetAcad OR IBM EduNet based on availability</div>
+  </div>
+</div>
+
+{% for opt in part_b_options %}
+{% if not loop.first %}
+<div class="or-divider"><span>OR</span></div>
+{% endif %}
+
+<div class="card mb-3" style="border-left:5px solid #6f42c1">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between gap-3 mb-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="provider-badge" style="background:#6f42c120;color:#6f42c1">{{ opt.provider }}</span>
+          <span class="badge hours-badge" style="background:#6f42c1;color:#fff">{{ opt.hours }} hrs</span>
+          {% if opt.deadline %}<span class="badge bg-danger">⏰ {{ opt.deadline }}</span>{% endif %}
+        </div>
+        <p class="text-muted small mb-2">{{ opt.subtitle }}</p>
+      </div>
+      <a href="{{ opt.link }}" target="_blank" class="btn btn-sm px-4" style="background:#6f42c1;color:#fff;align-self:flex-start">
+        <i class="bi bi-box-arrow-up-right me-1"></i>Visit Portal
+      </a>
+    </div>
+
+    <div class="row g-3 mb-3">
+      {% for course in opt.courses %}
+      <div class="col-md-6">
+        <div class="border rounded p-3 d-flex align-items-center gap-2">
+          <i class="bi bi-play-circle-fill" style="color:#6f42c1;font-size:1.3rem"></i>
+          <span class="fw-semibold">{{ course }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if opt.note %}
+    <div class="alert py-2 mb-0" style="background:#6f42c115;border:1px solid #6f42c130;color:#4a2d8a">
+      <i class="bi bi-info-circle me-2"></i>{{ opt.note }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+
+{# ═══════════════════════════════════════════════════════════════════
+   PART C
+═══════════════════════════════════════════════════════════════════ #}
+<div class="part-banner C mt-5 d-flex flex-wrap justify-content-between align-items-start gap-3">
+  <div>
+    <div class="d-flex align-items-center gap-2 mb-1">
+      <span class="badge" style="background:#fff;color:#e85d04;font-size:.9rem">Part C</span>
+      <span class="fw-bold fs-5">Select ONE Option — 30-40 Hours</span>
+    </div>
+    <div style="opacity:.85">Choose from AWS Academy, IBM Quantum, Google, or Internship/Research options</div>
+  </div>
+</div>
+
+{% set providers = part_c_options | map(attribute='provider') | unique | list %}
+{% set provider_colors = {
+  "AWS Academy": "#ff9900",
+  "IBM Quantum Computing": "#0062ff",
+  "Google": "#4285f4",
+  "Task Based Internship": "#198754",
+  "Research / Project Based": "#6f42c1",
+  "Survey Based": "#0dcaf0",
+  "Community Based Internship": "#e85d04"
+} %}
+
+{# Group by provider #}
+{% set grouped = {} %}
+{% for opt in part_c_options %}
+  {% if opt.provider not in grouped %}
+    {% set _ = grouped.update({opt.provider: []}) %}
+  {% endif %}
+  {% set _ = grouped[opt.provider].append(opt) %}
+{% endfor %}
+
+<div class="row g-4 mt-1">
+  {% for provider, options in grouped.items() %}
+  {% set color = provider_colors.get(provider, '#6c757d') %}
+  <div class="col-md-6">
+    <div class="course-card card">
+      <div class="card-header fw-bold" style="background:{{ color }}20;border-left:4px solid {{ color }};color:{{ color }}">
+        <i class="bi bi-{% if 'AWS' in provider %}cloud-fill{% elif 'IBM' in provider %}cpu-fill{% elif 'Google' in provider %}google{% elif 'Community' in provider %}people-fill{% elif 'Research' in provider %}journal-code{% elif 'Task' in provider %}briefcase-fill{% else %}bar-chart-fill{% endif %} me-2"></i>
+        {{ provider }}
+      </div>
+      <div class="card-body p-3">
+        {% for opt in options %}
+        {% if not loop.first %}<hr class="my-2"/>{% endif %}
+        <div class="d-flex justify-content-between align-items-start">
+          <div class="flex-grow-1 me-3">
+            <div class="fw-semibold">{{ opt.title }}</div>
+            <div class="d-flex gap-2 mt-1 flex-wrap">
+              <span class="badge hours-badge" style="background:{{ color }}20;color:{{ color }}">{{ opt.hours }} hrs</span>
+              {% if opt.self_register %}<span class="badge bg-success">Self-Register</span>
+              {% else %}<span class="badge bg-warning text-dark">Via MITAOE</span>{% endif %}
+            </div>
+            {% if opt.note %}
+            <small class="text-muted d-block mt-1">{{ opt.note }}</small>
+            {% endif %}
+          </div>
+          {% if opt.link %}
+          <a href="{{ opt.link }}" target="_blank" class="btn btn-sm btn-outline-primary" title="Visit">
+            <i class="bi bi-box-arrow-up-right"></i>
+          </a>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{# ─── Summary Footer ─────────────────────────────────────────────── #}
+<div class="card mt-5 p-4" style="background:#f4f7fc;border:2px dashed #1a3c6e">
+  <h6 class="fw-bold text-center mb-3" style="color:var(--primary)">SIP 2026-27 Hours Summary</h6>
+  <div class="row g-3 text-center">
+    <div class="col-md-3">
+      <div class="fw-bold fs-3" style="color:#1a3c6e">50</div>
+      <div class="small text-muted">Part A Hours<br><strong>Mandatory</strong></div>
+    </div>
+    <div class="col-md-3">
+      <div class="fw-bold fs-3" style="color:#6f42c1">50</div>
+      <div class="small text-muted">Part B Hours<br><strong>Select One</strong></div>
+    </div>
+    <div class="col-md-3">
+      <div class="fw-bold fs-3" style="color:#e85d04">30-40</div>
+      <div class="small text-muted">Part C Hours<br><strong>Select One</strong></div>
+    </div>
+    <div class="col-md-3">
+      <div class="fw-bold fs-3" style="color:#198754">120-150</div>
+      <div class="small text-muted">Total SIP Hours<br><strong>per Policy</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="text-center mt-4">
+  <a href="/student/login" class="btn btn-primary btn-lg me-3">
+    <i class="bi bi-person-circle me-2"></i>Student Login to Register
+  </a>
+  <a href="/" class="btn btn-outline-secondary btn-lg">
+    <i class="bi bi-house me-2"></i>Back to Home
+  </a>
+</div>
+{% endblock %}

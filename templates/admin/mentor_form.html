@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if mentor else "Add" }} Mentor – Admin{% endblock %}
+{% block nav_items %}
+<li class="nav-item"><a class="nav-link text-white" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/mentors"><i class="bi bi-person-badge"></i> Mentors</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+{% block content %}
+<div class="mb-3"><a href="/admin/mentors" class="text-muted small"><i class="bi bi-arrow-left"></i> Back to Mentors</a></div>
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-person-plus me-2"></i>{{ "Edit Mentor" if mentor else "Add New Mentor" }}</h6>
+      </div>
+      <div class="card-body p-4">
+        {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+        <form method="post" action="{{ '/admin/mentors/' ~ mentor.id ~ '/edit' if mentor else '/admin/mentors/add' }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" required
+                   value="{{ mentor.name if mentor else '' }}" placeholder="e.g. Mrs. Anjali Patil"/>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Login Email <span class="text-danger">*</span></label>
+            <input type="email" name="email" class="form-control" required
+                   value="{{ mentor.email if mentor else '' }}" placeholder="name@mitaoe.ac.in"/>
+          </div>
+          {% if not mentor %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Initial Password</label>
+            <input type="text" name="password" class="form-control" value="mentor@123"/>
+            <div class="form-text">Mentor can change this after first login.</div>
+          </div>
+          {% endif %}
+          <div class="d-flex gap-3 mt-4">
+            <button class="btn btn-primary btn-lg px-5">
+              <i class="bi bi-save me-2"></i>{{ "Update Mentor" if mentor else "Add Mentor" }}
+            </button>
+            <a href="/admin/mentors" class="btn btn-outline-secondary btn-lg">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – SIP Portal{% endblock %}
+{% block nav_items %}
+<li class="nav-item dropdown">
+  <a class="nav-link dropdown-toggle text-white" href="#" data-bs-toggle="dropdown">
+    <i class="bi bi-people"></i> Manage
+  </a>
+  <ul class="dropdown-menu">
+    <li><a class="dropdown-item" href="/admin/students"><i class="bi bi-person-lines-fill me-2"></i>Student Accounts</a></li>
+    <li><a class="dropdown-item" href="/admin/mentors"><i class="bi bi-person-badge me-2"></i>Mentor Accounts</a></li>
+    <li><a class="dropdown-item" href="/admin/employees"><i class="bi bi-id-card me-2"></i>Employee Whitelist</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><a class="dropdown-item" href="/admin/upload-students"><i class="bi bi-people-fill me-2"></i>Student List Upload</a></li>
+    <li><a class="dropdown-item" href="/admin/upload-excel"><i class="bi bi-file-earmark-excel me-2"></i>Full Excel Upload</a></li>
+    <li><a class="dropdown-item" href="/admin/registrations"><i class="bi bi-list-check me-2"></i>All Registrations</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-0">Admin Dashboard</h4>
+    <small class="text-muted">SIP 2026-27 &nbsp;|&nbsp; CSE AI&ML, MITAOE</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/admin/upload-students" class="btn btn-sm btn-success"><i class="bi bi-people-fill me-1"></i>Student Upload</a>
+    <a href="/admin/employees"     class="btn btn-sm btn-primary"><i class="bi bi-id-card me-1"></i>Employees</a>
+    <a href="/admin/upload-excel"  class="btn btn-sm btn-outline-primary"><i class="bi bi-upload me-1"></i>Upload Excel</a>
+  </div>
+</div>
+
+{# ─── Top Stats ───────────────────────────────────────────────────── #}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="background:#1a3c6e">
+      <i class="bi bi-people-fill fs-3"></i>
+      <div class="fs-2 fw-bold mt-1">{{ stats.students }}</div>
+      <div style="font-size:.85rem;opacity:.85">Total Students</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="background:#6f42c1">
+      <i class="bi bi-person-badge fs-3"></i>
+      <div class="fs-2 fw-bold mt-1">{{ stats.mentors }}</div>
+      <div style="font-size:.85rem;opacity:.85">Mentors</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="background:#198754">
+      <i class="bi bi-check-circle-fill fs-3"></i>
+      <div class="fs-2 fw-bold mt-1">{{ stats.part_c.approved }}</div>
+      <div style="font-size:.85rem;opacity:.85">SIP Completed</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card" style="background:#e85d04">
+      <i class="bi bi-hourglass-split fs-3"></i>
+      <div class="fs-2 fw-bold mt-1">{{ stats.part_a.pending + stats.part_b.pending + stats.part_c.pending }}</div>
+      <div style="font-size:.85rem;opacity:.85">Pending Reviews</div>
+    </div>
+  </div>
+</div>
+
+{# ─── Part A / B / C Breakdown ────────────────────────────────────── #}
+<div class="row g-4 mb-4">
+  {% for lbl, color, st, link in [
+      ("Part A – Registration",    "#1a3c6e", stats.part_a, "/admin/registrations?part=A"),
+      ("Part B – Mid-term",        "#6f42c1", stats.part_b, "/admin/registrations?part=B"),
+      ("Part C – Final Completion","#e85d04", stats.part_c, "/admin/registrations?part=C")] %}
+  <div class="col-md-4">
+    <div class="card h-100" style="border-top:4px solid {{ color }}">
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-3">
+          <span class="fw-bold" style="color:{{ color }}">{{ lbl }}</span>
+          <a href="{{ link }}" class="btn btn-sm btn-outline-secondary">View All</a>
+        </div>
+        <div class="mb-2">
+          <div class="d-flex justify-content-between small mb-1">
+            <span>Submitted</span><span class="fw-bold">{{ st.total }}</span>
+          </div>
+          <div class="progress" style="height:6px">
+            <div class="progress-bar" style="width:{{ (st.total / stats.students * 100)|int if stats.students else 0 }}%;background:{{ color }}"></div>
+          </div>
+        </div>
+        <div class="row g-2 mt-1 text-center">
+          <div class="col-4">
+            <div class="border rounded p-2">
+              <div class="fw-bold text-success fs-5">{{ st.approved }}</div>
+              <small class="text-muted">Approved</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="border rounded p-2">
+              <div class="fw-bold text-warning fs-5">{{ st.pending }}</div>
+              <small class="text-muted">Pending</small>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="border rounded p-2">
+              <div class="fw-bold text-danger fs-5">{{ st.rejected }}</div>
+              <small class="text-muted">Rejected</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{# ─── Mentor-wise Summary ─────────────────────────────────────────── #}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-person-badge me-2"></i>Mentor-wise Summary</span>
+    <a href="/admin/mentors" class="btn btn-sm btn-outline-primary">Manage Mentors</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Mentor</th><th>Email</th><th>Students</th>
+          <th class="text-center">Part A ✓</th>
+          <th class="text-center">Part B ✓</th>
+          <th class="text-center">Part C ✓</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in mentors %}
+        {% set scount = m.students | selectattr('is_active') | list | length %}
+        <tr>
+          <td class="fw-semibold">{{ m.name }}</td>
+          <td class="text-muted small">{{ m.email }}</td>
+          <td><span class="badge bg-primary rounded-pill">{{ scount }}</span></td>
+          {% set sids = m.students | selectattr('is_active') | map(attribute='id') | list %}
+          <td class="text-center">–</td>
+          <td class="text-center">–</td>
+          <td class="text-center">–</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

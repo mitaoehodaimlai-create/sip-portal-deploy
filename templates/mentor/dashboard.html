@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Mentor Dashboard – SIP Portal{% endblock %}
+{% block nav_items %}
+<li class="nav-item"><a class="nav-link text-white" href="/mentor/change-password"><i class="bi bi-key"></i> Change Password</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/mentor/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+{% block content %}
+
+<div class="card mb-4">
+  <div class="card-body d-flex flex-wrap align-items-center gap-3">
+    <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+         style="width:56px;height:56px;background:var(--accent);font-size:1.4rem">{{ mentor.name[0] }}</div>
+    <div>
+      <h5 class="mb-0 fw-bold">{{ mentor.name }}</h5>
+      <small class="text-muted">{{ mentor.email }} &nbsp;|&nbsp; SIP Mentor – CSE AI&ML 2026-27</small>
+    </div>
+  </div>
+</div>
+
+{# ─── Summary cards across all parts ─────────────────────────────── #}
+<div class="row g-3 mb-4">
+  {% for part_lbl, color in [("A","#1a3c6e"),("B","#6f42c1"),("C","#e85d04")] %}
+  {% set c = counts[part_lbl] %}
+  <div class="col-md-4">
+    <div class="card h-100" style="border-top:4px solid {{ color }}">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-bold" style="color:{{ color }}">Part {{ part_lbl }}</span>
+          <span class="text-muted small">{{ c.submitted }}/{{ c.total }} submitted</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <span class="badge bg-warning text-dark">⏳ {{ c.pending }} Pending</span>
+          <span class="badge bg-success">✓ {{ c.approved }} Approved</span>
+          <span class="badge bg-danger">✗ {{ c.rejected }} Rejected</span>
+          <span class="badge bg-info text-dark">↺ {{ c.resubmit }} Resubmit</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{# ─── Part Tabs ────────────────────────────────────────────────────── #}
+<ul class="nav nav-tabs mb-3">
+  {% for lbl, label, color in [("A","Part A – Registration","#1a3c6e"),("B","Part B – Mid-term","#6f42c1"),("C","Part C – Completion","#e85d04")] %}
+  <li class="nav-item">
+    <a class="nav-link {% if active_part == lbl %}active fw-bold{% endif %}"
+       href="/mentor/dashboard?part={{ lbl }}"
+       style="{% if active_part == lbl %}color:{{ color }};border-bottom:3px solid {{ color }}{% endif %}">
+      {{ label }}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+
+{# ─── Filter ───────────────────────────────────────────────────────── #}
+<div class="d-flex gap-2 flex-wrap mb-3">
+  {% set base = "/mentor/dashboard?part=" ~ active_part %}
+  <a href="{{ base }}" class="btn btn-sm {% if not filter_status %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+  <a href="{{ base }}&status=Pending"  class="btn btn-sm {% if filter_status=='Pending' %}btn-warning{% else %}btn-outline-warning{% endif %}">Pending</a>
+  <a href="{{ base }}&status=Approved" class="btn btn-sm {% if filter_status=='Approved' %}btn-success{% else %}btn-outline-success{% endif %}">Approved</a>
+  <a href="{{ base }}&status=Rejected" class="btn btn-sm {% if filter_status=='Rejected' %}btn-danger{% else %}btn-outline-danger{% endif %}">Rejected</a>
+  <a href="{{ base }}&status=Resubmit" class="btn btn-sm {% if filter_status=='Resubmit' %}btn-info{% else %}btn-outline-info{% endif %}">Resubmit</a>
+</div>
+
+{# ─── Submitted Records ───────────────────────────────────────────── #}
+{% if records %}
+<div class="card mb-4">
+  <div class="card-header">
+    <i class="bi bi-file-earmark-text me-2"></i>
+    Part {{ active_part }} Submissions ({{ records|length }})
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Student</th><th>Enrollment</th><th>Sec/Batch</th>
+          {% if active_part == 'A' %}<th>SIP Type</th><th>Organization</th>
+          {% elif active_part == 'B' %}<th>Weeks Done</th><th>Attendance</th>
+          {% else %}<th>Project Title</th>{% endif %}
+          <th>Submitted</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in records %}
+        {% set st = rec.student %}
+        <tr>
+          <td class="fw-semibold">{{ st.name }}</td>
+          <td><code>{{ st.enrollment }}</code></td>
+          <td>{{ st.section }}/{{ st.batch }}</td>
+          {% if active_part == 'A' %}
+            <td style="font-size:.82rem">{{ rec.sip_type }}</td>
+            <td style="font-size:.82rem">{{ rec.organization_name }}</td>
+          {% elif active_part == 'B' %}
+            <td>{{ rec.weeks_completed }}w</td>
+            <td>{{ rec.attendance_percent }}</td>
+          {% else %}
+            <td style="font-size:.82rem">{{ rec.project_title }}</td>
+          {% endif %}
+          <td style="font-size:.8rem">{{ rec.submitted_at.strftime('%d %b %Y') if rec.submitted_at else '–' }}</td>
+          <td>
+            <span class="badge rounded-pill
+              {% if rec.status=='Approved' %}bg-success
+              {% elif rec.status=='Rejected' %}bg-danger
+              {% elif rec.status=='Resubmit' %}bg-warning text-dark
+              {% else %}bg-secondary{% endif %}">{{ rec.status }}</span>
+          </td>
+          <td>
+            <a href="/mentor/review/{{ active_part }}/{{ rec.id }}" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-eye"></i> Review
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{# ─── Not Yet Submitted ───────────────────────────────────────────── #}
+{% set pending_students = students | rejectattr('id', 'in', submitted_ids) | list %}
+{% if pending_students %}
+<div class="card">
+  <div class="card-header bg-light text-dark">
+    <i class="bi bi-clock-history me-2"></i>
+    Yet to Submit Part {{ active_part }} ({{ pending_students|length }})
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light">
+        <tr><th>#</th><th>Name</th><th>Enrollment</th><th>Section</th><th>Batch</th><th>Mobile</th></tr>
+      </thead>
+      <tbody>
+        {% for s in pending_students %}
+        <tr>
+          <td>{{ loop.index }}</td><td>{{ s.name }}</td>
+          <td><code>{{ s.enrollment }}</code></td>
+          <td>{{ s.section }}</td><td>{{ s.batch }}</td><td>{{ s.mobile }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

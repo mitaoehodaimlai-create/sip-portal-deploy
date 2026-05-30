@@ -1,0 +1,624 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard – SIP Portal{% endblock %}
+{% block extra_head %}
+<style>
+.part-card { border-radius:12px; overflow:hidden; }
+.part-header { padding:1rem 1.5rem; color:#fff; font-weight:700; display:flex; align-items:center; gap:.6rem; }
+.part-header.A { background:var(--primary); }
+.part-header.B { background:#6f42c1; }
+.part-header.C { background:var(--accent); }
+.locked-overlay { opacity:.5; pointer-events:none; }
+.timeline { display:flex; gap:0; margin-bottom:2rem; }
+.tl-item { flex:1; text-align:center; position:relative; }
+.tl-item::before { content:''; position:absolute; top:20px; left:50%; right:-50%; height:3px; background:#dee2e6; z-index:0; }
+.tl-item:last-child::before { display:none; }
+.tl-circle { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  margin:0 auto 6px; font-weight:700; font-size:1rem; border:3px solid #dee2e6; background:#fff; position:relative; z-index:1; }
+.tl-circle.approved { background:#198754; border-color:#198754; color:#fff; }
+.tl-circle.pending  { background:#ffc107; border-color:#ffc107; color:#333; }
+.tl-circle.rejected { background:#dc3545; border-color:#dc3545; color:#fff; }
+.tl-circle.resubmit { background:#0dcaf0; border-color:#0dcaf0; color:#333; }
+.tl-circle.locked   { background:#e9ecef; border-color:#dee2e6; color:#adb5bd; }
+.info-box { background:#f0f4ff; border:1px solid #c7d7fc; border-radius:10px; padding:1rem 1.25rem; margin-bottom:1rem; }
+.info-box.mandatory { background:#fff9e6; border-color:#ffe082; }
+.course-option { border:2px solid #dee2e6; border-radius:10px; padding:.85rem 1rem; cursor:pointer; transition:.15s; }
+.course-option:hover { border-color:#6f42c1; background:#f8f5ff; }
+.course-option.selected { border-color:#6f42c1; background:#f3ecff; }
+.part-c-option { border:2px solid #dee2e6; border-radius:10px; padding:.85rem 1rem; cursor:pointer; transition:.15s; }
+.part-c-option:hover { border-color:var(--accent); background:#fff5f0; }
+.part-c-option.selected { border-color:var(--accent); background:#fff0e8; }
+</style>
+{% endblock %}
+{% block nav_items %}
+<li class="nav-item"><a class="nav-link text-white" href="/courses" target="_blank"><i class="bi bi-book"></i> Course Catalog</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/student/change-password"><i class="bi bi-key"></i> Change Password</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/student/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+
+{% block content %}
+
+{# ─── Student Info ─────────────────────────────────────────────── #}
+<div class="card mb-4">
+  <div class="card-body d-flex flex-wrap align-items-center gap-3">
+    <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold"
+         style="width:56px;height:56px;background:var(--primary);font-size:1.5rem">{{ student.name[0] }}</div>
+    <div>
+      <h5 class="mb-0 fw-bold">{{ student.name }}</h5>
+      <small class="text-muted">{{ student.enrollment }} &nbsp;|&nbsp; Section: {{ student.section }} &nbsp;|&nbsp; Batch: {{ student.batch }}</small>
+    </div>
+    <div class="ms-auto text-end">
+      <small class="text-muted d-block">Assigned Mentor</small>
+      <span class="fw-semibold" style="color:var(--primary)">{{ mentor.name if mentor else "Not Assigned" }}</span>
+    </div>
+  </div>
+</div>
+
+{# ─── SIP Hours Summary ────────────────────────────────────────── #}
+<div class="row g-3 mb-4">
+  {% for label, hours, color, part in [
+      ("Part A – Mandatory",  "50 hrs",    "#1a3c6e", part_a),
+      ("Part B – Select One", "50 hrs",    "#6f42c1", part_b),
+      ("Part C – Select One", "30-40 hrs", "#e85d04", part_c)] %}
+  <div class="col-md-4">
+    <div class="card text-center p-3 h-100" style="border-top:4px solid {{ color }}">
+      <div class="fw-bold" style="color:{{ color }}">{{ label }}</div>
+      <div class="fs-4 fw-bold my-1">{{ hours }}</div>
+      {% if part %}
+      <span class="badge rounded-pill
+        {% if part.status=='Approved' %}bg-success{% elif part.status=='Pending' %}bg-warning text-dark
+        {% elif part.status=='Rejected' %}bg-danger{% elif part.status=='Resubmit' %}bg-info text-dark
+        {% endif %}">{{ part.status }}</span>
+      {% else %}<span class="badge bg-light text-muted border">Not Submitted</span>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{# ─── Progress Timeline ────────────────────────────────────────── #}
+{% macro tl_cls(p) %}{% if p and p.status == 'Approved' %}approved{% elif p and p.status == 'Pending' %}pending{% elif p and p.status == 'Rejected' %}rejected{% elif p and p.status == 'Resubmit' %}resubmit{% else %}locked{% endif %}{% endmacro %}
+<div class="card mb-4 p-4">
+  <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size:.75rem;letter-spacing:1px">SIP Progress — Total: 120–150 Hours</h6>
+  <div class="timeline">
+    {% for lbl,p,title in [("A",part_a,"Part A – CII/HP Course (50h)"),("B",part_b,"Part B – Cisco/IBM Course (50h)"),("C",part_c,"Part C – Completion (30-40h)")] %}
+    <div class="tl-item">
+      <div class="tl-circle {{ tl_cls(p) }}">{{ lbl }}</div>
+      <div style="font-size:.8rem;font-weight:600">{{ title }}</div>
+      <div style="font-size:.75rem">
+        {% if p %}<span class="badge rounded-pill
+          {% if p.status=='Approved' %}bg-success{% elif p.status=='Pending' %}bg-warning text-dark
+          {% elif p.status=='Rejected' %}bg-danger{% elif p.status=='Resubmit' %}bg-info text-dark
+          {% endif %}">{{ p.status }}</span>
+        {% else %}<span class="text-muted">Not Submitted</span>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+{# ══════════════════════════════════════════════════════════════════
+   PART A
+══════════════════════════════════════════════════════════════════ #}
+{% set pa_can_edit = not part_a or part_a.status in ['Resubmit','Rejected'] %}
+<div class="card part-card mb-4">
+  <div class="part-header A">
+    <span class="badge bg-warning text-dark me-1">Part A</span>
+    <span>Registration &amp; CII-HP Course Enrollment</span>
+    <span class="ms-auto" style="font-size:.85rem;opacity:.8">50 Hours · Mandatory</span>
+    {% if part_a %}<span class="badge rounded-pill ms-2
+      {% if part_a.status=='Approved' %}bg-success{% elif part_a.status=='Pending' %}bg-secondary
+      {% elif part_a.status=='Rejected' %}bg-danger{% elif part_a.status=='Resubmit' %}bg-info text-dark
+      {% endif %}">{{ part_a.status }}</span>{% endif %}
+  </div>
+
+  {# Status alerts #}
+  {% if part_a %}
+  <div class="card-body pb-0">
+    {% if part_a.status == 'Approved' %}
+    <div class="alert alert-success py-2"><i class="bi bi-check-circle-fill me-2"></i>
+      <strong>Part A Approved!</strong>{% if part_a.mentor_remarks %} — <em>{{ part_a.mentor_remarks }}</em>{% endif %}
+    </div>
+    {% elif part_a.status == 'Pending' %}
+    <div class="alert alert-info py-2"><i class="bi bi-hourglass-split me-2"></i>
+      <strong>Awaiting mentor review.</strong> Submitted {{ part_a.submitted_at.strftime('%d %b %Y') if part_a.submitted_at else '' }}.
+    </div>
+    {% elif part_a.status in ['Rejected','Resubmit'] %}
+    <div class="alert {% if part_a.status=='Rejected' %}alert-danger{% else %}alert-warning{% endif %} py-2">
+      <strong>{{ part_a.status }}.</strong>{% if part_a.mentor_remarks %} Mentor note: <em>{{ part_a.mentor_remarks }}</em>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if part_a and part_a.status == 'Approved' %}
+  {# Read-only summary #}
+  <div class="card-body">
+    <div class="row g-2 small">
+      <div class="col-md-4"><strong>CII-HP Enrollment ID:</strong><br>{{ part_a.cii_hp_enrollment_id or '—' }}</div>
+      <div class="col-md-4"><strong>SIP Type:</strong><br>{{ part_a.sip_type }}</div>
+      <div class="col-md-4"><strong>Organization:</strong><br>{{ part_a.organization_name }}</div>
+      <div class="col-md-4"><strong>Duration:</strong><br>{{ part_a.start_date }} → {{ part_a.end_date }}</div>
+      <div class="col-md-4"><strong>Guide:</strong><br>{{ part_a.guide_name }}</div>
+      <div class="col-md-4"><strong>Stipend:</strong><br>{{ part_a.stipend }}</div>
+    </div>
+  </div>
+  {% elif pa_can_edit %}
+  <div class="card-body border-top">
+    <form method="post" action="/student/part-a/submit" enctype="multipart/form-data">
+
+      {# CII-HP Mandatory Course #}
+      <div class="info-box mandatory mb-4">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <div class="fw-bold" style="color:#856404"><i class="bi bi-award-fill me-2"></i>Mandatory Course — Part A</div>
+            <div class="fw-semibold mt-1">{{ part_a_course.provider }}</div>
+            <div class="fs-6 fw-bold">{{ part_a_course.title }}</div>
+            <div class="text-muted small">{{ part_a_course.subtitle }} &nbsp;|&nbsp; {{ part_a_course.hours }} Hours</div>
+            <div class="mt-1"><span class="badge bg-danger">⏰ Enrollment Deadline: {{ part_a_course.deadline }}</span></div>
+          </div>
+          <a href="{{ part_a_course.enrollment_link }}" target="_blank" class="btn btn-warning btn-sm px-3">
+            <i class="bi bi-box-arrow-up-right me-1"></i>Enroll via Google Sheet
+          </a>
+        </div>
+        <hr class="my-3"/>
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label class="form-label fw-semibold">CII-HP Enrollment ID <span class="text-danger">*</span></label>
+            <input type="text" name="cii_hp_enrollment_id" class="form-control" required
+                   placeholder="Your enrollment ID from Google Sheet"
+                   value="{{ part_a.cii_hp_enrollment_id if part_a else '' }}"/>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Date of Enrollment</label>
+            <input type="date" name="cii_hp_enrolled_date" class="form-control"
+                   value="{{ part_a.cii_hp_enrolled_date if part_a else '' }}"/>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold">Enrollment Proof</label>
+            {% if part_a and part_a.cii_hp_proof %}
+            <div class="mb-1"><a href="/{{ part_a.cii_hp_proof }}" target="_blank" class="btn btn-sm btn-outline-success"><i class="bi bi-eye"></i> View</a></div>
+            {% endif %}
+            <input type="file" name="cii_hp_proof" class="form-control" accept=".pdf,.jpg,.jpeg,.png"/>
+            <div class="form-text">Screenshot of enrollment</div>
+          </div>
+        </div>
+      </div>
+
+      {# SIP Details #}
+      <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size:.75rem;letter-spacing:1px">SIP Details</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">SIP Type <span class="text-danger">*</span></label>
+          <select name="sip_type" class="form-select" required>
+            <option value="">-- Select --</option>
+            {% for t in sip_types %}
+            <option value="{{ t }}" {% if part_a and part_a.sip_type==t %}selected{% endif %}>{{ t }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Organization Name <span class="text-danger">*</span></label>
+          <input type="text" name="organization_name" class="form-control" required
+                 value="{{ part_a.organization_name if part_a else '' }}"/>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Organization Address <span class="text-danger">*</span></label>
+          <textarea name="organization_address" class="form-control" rows="2" required>{{ part_a.organization_address if part_a else '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Internship Domain <span class="text-danger">*</span></label>
+          <input type="text" name="internship_domain" class="form-control" required
+                 placeholder="e.g. Machine Learning, Web Dev"
+                 value="{{ part_a.internship_domain if part_a else '' }}"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Stipend (₹/month)</label>
+          <input type="text" name="stipend" class="form-control"
+                 value="{{ part_a.stipend if part_a else 'Nil' }}"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Start Date <span class="text-danger">*</span></label>
+          <input type="date" name="start_date" class="form-control" required
+                 value="{{ part_a.start_date if part_a else '' }}"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">End Date <span class="text-danger">*</span></label>
+          <input type="date" name="end_date" class="form-control" required
+                 value="{{ part_a.end_date if part_a else '' }}"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Duration (Weeks) <span class="text-danger">*</span></label>
+          <input type="number" name="duration_weeks" class="form-control" min="1" max="52" required
+                 value="{{ part_a.duration_weeks if part_a else '' }}"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Guide / Supervisor Name <span class="text-danger">*</span></label>
+          <input type="text" name="guide_name" class="form-control" required
+                 value="{{ part_a.guide_name if part_a else '' }}"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Designation <span class="text-danger">*</span></label>
+          <input type="text" name="guide_designation" class="form-control" required
+                 value="{{ part_a.guide_designation if part_a else '' }}"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Contact <span class="text-danger">*</span></label>
+          <input type="text" name="guide_contact" class="form-control" required
+                 value="{{ part_a.guide_contact if part_a else '' }}"/>
+        </div>
+      </div>
+
+      {# Documents #}
+      <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size:.75rem;letter-spacing:1px">Documents Upload</h6>
+      <div class="row g-3 mb-4">
+        {% for field,label,icon in [("enrollment_form","SIP Enrollment Form","bi-file-earmark-person"),
+          ("annexure","Annexure","bi-file-earmark-plus"),
+          ("undertaking","Undertaking","bi-file-earmark-check"),
+          ("fees_receipt","Fees Receipt 2026-27","bi-receipt")] %}
+        <div class="col-md-6">
+          <label class="form-label fw-semibold"><i class="bi {{ icon }} me-1"></i>{{ label }}{% if not part_a %} <span class="text-danger">*</span>{% endif %}</label>
+          {% if part_a and part_a[field] %}<div class="mb-1"><a href="/{{ part_a[field] }}" target="_blank" class="btn btn-sm btn-outline-success"><i class="bi bi-eye"></i> View</a></div>{% endif %}
+          <input type="file" name="{{ field }}" class="form-control" accept=".pdf,.jpg,.jpeg,.png" {% if not part_a %}required{% endif %}/>
+        </div>
+        {% endfor %}
+      </div>
+
+      <button class="btn btn-primary btn-lg px-5">
+        <i class="bi bi-send me-2"></i>{% if part_a %}Resubmit Part A{% else %}Submit Part A{% endif %}
+      </button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{# ══════════════════════════════════════════════════════════════════
+   PART B
+══════════════════════════════════════════════════════════════════ #}
+{% set pb_locked = not part_a or part_a.status != 'Approved' %}
+{% set pb_can_edit = not pb_locked and (not part_b or part_b.status in ['Resubmit','Rejected']) %}
+<div class="card part-card mb-4 {% if pb_locked %}locked-overlay{% endif %}">
+  <div class="part-header B">
+    <span class="badge me-1" style="background:#fff;color:#6f42c1">Part B</span>
+    <span>Course Enrollment — Cisco NetAcad OR IBM EduNet</span>
+    <span class="ms-auto" style="font-size:.85rem;opacity:.8">50 Hours · Select One</span>
+    {% if not pb_locked and part_b %}<span class="badge rounded-pill ms-2
+      {% if part_b.status=='Approved' %}bg-success{% elif part_b.status=='Pending' %}bg-secondary
+      {% elif part_b.status=='Rejected' %}bg-danger{% elif part_b.status=='Resubmit' %}bg-info text-dark
+      {% endif %}">{{ part_b.status }}</span>{% endif %}
+    {% if pb_locked %}<span class="badge bg-secondary ms-2">🔒 Unlock after Part A approval</span>{% endif %}
+  </div>
+
+  {% if not pb_locked %}
+  <div class="card-body">
+    {% if part_b %}
+      {% if part_b.status == 'Approved' %}
+      <div class="alert alert-success py-2"><i class="bi bi-check-circle-fill me-2"></i><strong>Part B Approved!</strong>{% if part_b.mentor_remarks %} — <em>{{ part_b.mentor_remarks }}</em>{% endif %}</div>
+      {% elif part_b.status == 'Pending' %}
+      <div class="alert alert-info py-2"><i class="bi bi-hourglass-split me-2"></i><strong>Under mentor review.</strong></div>
+      {% elif part_b.status in ['Rejected','Resubmit'] %}
+      <div class="alert {% if part_b.status=='Rejected' %}alert-danger{% else %}alert-warning{% endif %} py-2">
+        <strong>{{ part_b.status }}.</strong>{% if part_b.mentor_remarks %} {{ part_b.mentor_remarks }}{% endif %}
+      </div>
+      {% endif %}
+    {% endif %}
+
+    {% if pb_can_edit %}
+    <form method="post" action="/student/part-b/submit" enctype="multipart/form-data" id="partBForm">
+
+      {# Course Provider Selection #}
+      <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size:.75rem;letter-spacing:1px">Step 1 – Select Course Provider</h6>
+      <div class="row g-3 mb-4">
+        {% for opt in part_b_options %}
+        <div class="col-md-6">
+          <label class="course-option d-block {% if part_b and part_b.course_provider == opt.id %}selected{% endif %}"
+                 onclick="selectProvider('{{ opt.id }}', this)">
+            <input type="radio" name="course_provider" value="{{ opt.id }}" class="d-none"
+                   {% if part_b and part_b.course_provider == opt.id %}checked{% endif %} required/>
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <div class="fw-bold" style="color:#6f42c1">{{ opt.provider }}</div>
+                <div class="text-muted small">{{ opt.subtitle }}</div>
+              </div>
+              <div class="d-flex flex-column align-items-end gap-1">
+                <span class="badge" style="background:#6f42c1">{{ opt.hours }} hrs</span>
+                {% if opt.deadline %}<span class="badge bg-danger" style="font-size:.65rem">⏰ {{ opt.deadline }}</span>{% endif %}
+              </div>
+            </div>
+            <hr class="my-2"/>
+            <div class="small text-muted">Available courses:
+              {% for c in opt.courses %}<strong>{{ c }}</strong>{% if not loop.last %}, {% endif %}{% endfor %}
+            </div>
+            {% if opt.link %}
+            <a href="{{ opt.link }}" target="_blank" class="btn btn-sm mt-2" style="background:#6f42c120;color:#6f42c1">
+              <i class="bi bi-box-arrow-up-right me-1"></i>Visit Portal
+            </a>
+            {% endif %}
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+
+      {# Dynamic Course Name #}
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Step 2 – Course Name Selected <span class="text-danger">*</span></label>
+          <select name="course_name" id="courseNameSelect" class="form-select" required>
+            <option value="">-- First select a provider above --</option>
+            {% for opt in part_b_options %}
+            {% for c in opt.courses %}
+            <option value="{{ c }}" data-provider="{{ opt.id }}"
+              {% if part_b and part_b.course_name == c %}selected{% endif %}>
+              {{ c }}
+            </option>
+            {% endfor %}
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Enrollment / Registration ID</label>
+          <input type="text" name="course_enrollment_id" class="form-control"
+                 placeholder="Your course ID"
+                 value="{{ part_b.course_enrollment_id if part_b else '' }}"/>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Enrollment Date</label>
+          <input type="date" name="course_enrolled_date" class="form-control"
+                 value="{{ part_b.course_enrolled_date if part_b else '' }}"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Course Enrollment Proof <span class="text-danger">*</span></label>
+          {% if part_b and part_b.course_enrollment_proof %}
+          <div class="mb-1"><a href="/{{ part_b.course_enrollment_proof }}" target="_blank" class="btn btn-sm btn-outline-success"><i class="bi bi-eye"></i> View</a></div>
+          {% endif %}
+          <input type="file" name="course_enrollment_proof" class="form-control" accept=".pdf,.jpg,.jpeg,.png"
+                 {% if not part_b %}required{% endif %}/>
+          <div class="form-text">Screenshot of course enrollment / registration confirmation</div>
+        </div>
+      </div>
+
+      {# Progress #}
+      <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size:.75rem;letter-spacing:1px">Step 3 – Mid-term Progress</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Weeks Completed <span class="text-danger">*</span></label>
+          <input type="number" name="weeks_completed" class="form-control" min="1" max="52" required
+                 value="{{ part_b.weeks_completed if part_b else '' }}"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Attendance / Progress % <span class="text-danger">*</span></label>
+          <input type="text" name="attendance_percent" class="form-control" required
+                 placeholder="e.g. 85%" value="{{ part_b.attendance_percent if part_b else '' }}"/>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Work / Learning Summary <span class="text-danger">*</span></label>
+          <textarea name="work_summary" class="form-control" rows="3" required
+                    placeholder="Describe what you have learned/completed so far…">{{ part_b.work_summary if part_b else '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Skills / Technologies Gained <span class="text-danger">*</span></label>
+          <textarea name="skills_gained" class="form-control" rows="2" required>{{ part_b.skills_gained if part_b else '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Challenges Faced</label>
+          <textarea name="challenges_faced" class="form-control" rows="2">{{ part_b.challenges_faced if part_b else '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Progress Report (PDF)</label>
+          {% if part_b and part_b.progress_report %}<div class="mb-1"><a href="/{{ part_b.progress_report }}" target="_blank" class="btn btn-sm btn-outline-success"><i class="bi bi-eye"></i> View</a></div>{% endif %}
+          <input type="file" name="progress_report" class="form-control" accept=".pdf"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Attendance Sheet / Daily Log</label>
+          {% if part_b and part_b.attendance_sheet %}<div class="mb-1"><a href="/{{ part_b.attendance_sheet }}" target="_blank" class="btn btn-sm btn-outline-success"><i class="bi bi-eye"></i> View</a></div>{% endif %}
+          <input type="file" name="attendance_sheet" class="form-control" accept=".pdf,.jpg,.jpeg,.png"/>
+        </div>
+      </div>
+
+      <button class="btn btn-lg px-5" style="background:#6f42c1;color:#fff">
+        <i class="bi bi-send me-2"></i>{% if part_b %}Resubmit Part B{% else %}Submit Part B{% endif %}
+      </button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="card-body text-muted"><i class="bi bi-lock me-2"></i>Part B will be unlocked once Part A is approved by your mentor.</div>
+  {% endif %}
+</div>
+
+{# ══════════════════════════════════════════════════════════════════
+   PART C
+══════════════════════════════════════════════════════════════════ #}
+{% set pc_locked = not part_b or part_b.status != 'Approved' %}
+{% set pc_can_edit = not pc_locked and (not part_c or part_c.status in ['Resubmit','Rejected']) %}
+<div class="card part-card mb-4 {% if pc_locked %}locked-overlay{% endif %}">
+  <div class="part-header C">
+    <span class="badge me-1" style="background:#fff;color:#e85d04">Part C</span>
+    <span>Final Completion — Course / Internship</span>
+    <span class="ms-auto" style="font-size:.85rem;opacity:.8">30-40 Hours · Select One</span>
+    {% if not pc_locked and part_c %}<span class="badge rounded-pill ms-2
+      {% if part_c.status=='Approved' %}bg-success{% elif part_c.status=='Pending' %}bg-secondary
+      {% elif part_c.status=='Rejected' %}bg-danger{% elif part_c.status=='Resubmit' %}bg-info text-dark
+      {% endif %}">{{ part_c.status }}</span>{% endif %}
+    {% if pc_locked %}<span class="badge bg-secondary ms-2">🔒 Unlock after Part B approval</span>{% endif %}
+  </div>
+
+  {% if not pc_locked %}
+  <div class="card-body">
+    {% if part_c %}
+      {% if part_c.status == 'Approved' %}
+      <div class="alert alert-success py-2"><i class="bi bi-check-circle-fill me-2"></i><strong>🎉 SIP Fully Completed &amp; Approved!</strong>{% if part_c.mentor_remarks %} — <em>{{ part_c.mentor_remarks }}</em>{% endif %}</div>
+      {% elif part_c.status == 'Pending' %}
+      <div class="alert alert-info py-2"><i class="bi bi-hourglass-split me-2"></i><strong>Under final mentor review.</strong></div>
+      {% elif part_c.status in ['Rejected','Resubmit'] %}
+      <div class="alert {% if part_c.status=='Rejected' %}alert-danger{% else %}alert-warning{% endif %} py-2">
+        <strong>{{ part_c.status }}.</strong>{% if part_c.mentor_remarks %} {{ part_c.mentor_remarks }}{% endif %}
+      </div>
+      {% endif %}
+    {% endif %}
+
+    {% if pc_can_edit %}
+    <form method="post" action="/student/part-c/submit" enctype="multipart/form-data">
+
+      {# Course / Option Selection #}
+      <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size:.75rem;letter-spacing:1px">Step 1 – Select Your Part C Option</h6>
+      {% set pc_provider_colors = {
+        "AWS Academy":"#ff9900","IBM Quantum Computing":"#0062ff","Google":"#4285f4",
+        "Task Based Internship":"#198754","Research / Project Based":"#6f42c1",
+        "Survey Based":"#0dcaf0","Community Based Internship":"#e85d04"} %}
+      <div class="row g-3 mb-4">
+        {% for opt in part_c_options %}
+        {% set color = pc_provider_colors.get(opt.provider,'#6c757d') %}
+        <div class="col-md-6">
+          <label class="part-c-option d-block {% if part_c and part_c.course_option_id == opt.id %}selected{% endif %}">
+            <input type="radio" name="course_option_id" value="{{ opt.id }}" class="d-none"
+                   {% if part_c and part_c.course_option_id == opt.id %}checked{% endif %} required/>
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="flex-grow-1">
+                <small class="fw-semibold" style="color:{{ color }}">{{ opt.provider }}</small>
+                <div class="fw-bold">{{ opt.title }}</div>
+                <div class="d-flex gap-2 mt-1 flex-wrap">
+                  <span class="badge" style="background:{{ color }}20;color:{{ color }}">{{ opt.hours }} hrs</span>
+                  {% if opt.self_register %}<span class="badge bg-success">Self-Register</span>
+                  {% else %}<span class="badge bg-warning text-dark">Via MITAOE</span>{% endif %}
+                </div>
+                <small class="text-muted d-block mt-1">{{ opt.note }}</small>
+              </div>
+              {% if opt.link %}
+              <a href="{{ opt.link }}" target="_blank" class="btn btn-sm ms-2" onclick="event.stopPropagation()"
+                 style="background:{{ color }}20;color:{{ color }};white-space:nowrap">
+                <i class="bi bi-box-arrow-up-right"></i>
+              </a>
+              {% endif %}
+            </div>
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+
+      {# Hidden fields auto-populated from selection #}
+      <input type="hidden" name="course_provider" id="pcProvider" value="{{ part_c.course_provider if part_c else '' }}"/>
+      <input type="hidden" name="course_title"    id="pcTitle"    value="{{ part_c.course_title if part_c else '' }}"/>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Enrollment / Registration ID</label>
+          <input type="text" name="course_enrollment_id" class="form-control"
+                 value="{{ part_c.course_enrollment_id if part_c else '' }}"
+                 placeholder="Course ID / Internship offer no."/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Hours Completed <span class="text-danger">*</span></label>
+          <input type="number" name="course_hours_completed" class="form-control" min="1" max="200" required
+                 value="{{ part_c.course_hours_completed if part_c else '' }}"/>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Course Completion Proof <span class="text-danger">*</span></label>
+          {% if part_c and part_c.course_completion_proof %}<div class="mb-1"><a href="/{{ part_c.course_completion_proof }}" target="_blank" class="btn btn-sm btn-outline-success"><i class="bi bi-eye"></i> View</a></div>{% endif %}
+          <input type="file" name="course_completion_proof" class="form-control" accept=".pdf,.jpg,.png"
+                 {% if not part_c %}required{% endif %}/>
+          <div class="form-text">Certificate or completion screenshot</div>
+        </div>
+      </div>
+
+      {# Final report #}
+      <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size:.75rem;letter-spacing:1px">Step 2 – Final Report</h6>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Project / Work Title <span class="text-danger">*</span></label>
+          <input type="text" name="project_title" class="form-control" required
+                 value="{{ part_c.project_title if part_c else '' }}"/>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">Project / Work Description <span class="text-danger">*</span></label>
+          <textarea name="project_description" class="form-control" rows="3" required>{{ part_c.project_description if part_c else '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Learning Outcomes <span class="text-danger">*</span></label>
+          <textarea name="learning_outcomes" class="form-control" rows="3" required
+                    placeholder="Key skills and knowledge gained…">{{ part_c.learning_outcomes if part_c else '' }}</textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">Overall Experience</label>
+          <textarea name="overall_experience" class="form-control" rows="3">{{ part_c.overall_experience if part_c else '' }}</textarea>
+        </div>
+      </div>
+
+      {# Doc uploads #}
+      <h6 class="fw-bold text-uppercase text-muted mb-3" style="font-size:.75rem;letter-spacing:1px">Step 3 – Document Uploads</h6>
+      <div class="row g-3 mb-4">
+        {% for field,label,icon,req in [
+          ("completion_certificate","Completion Certificate (Company/Org)","bi-award",""),
+          ("final_report","Final Report (PDF)","bi-file-earmark-text","required"),
+          ("presentation","Presentation (PPT/PDF)","bi-file-earmark-slides",""),
+          ("noc_letter","NOC / Relieving Letter (if applicable)","bi-file-earmark-check","")] %}
+        <div class="col-md-6">
+          <label class="form-label fw-semibold"><i class="bi {{ icon }} me-1"></i>{{ label }}
+            {% if req and not part_c %}<span class="text-danger">*</span>{% endif %}
+          </label>
+          {% if part_c and part_c[field] %}<div class="mb-1"><a href="/{{ part_c[field] }}" target="_blank" class="btn btn-sm btn-outline-success"><i class="bi bi-eye"></i> View</a></div>{% endif %}
+          <input type="file" name="{{ field }}" class="form-control" accept=".pdf,.ppt,.pptx,.jpg,.png"
+                 {% if req and not part_c %}required{% endif %}/>
+        </div>
+        {% endfor %}
+      </div>
+
+      <button class="btn btn-lg px-5" style="background:var(--accent);color:#fff">
+        <i class="bi bi-send me-2"></i>{% if part_c %}Resubmit Part C{% else %}Submit Part C{% endif %}
+      </button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="card-body text-muted"><i class="bi bi-lock me-2"></i>Part C will be unlocked once Part B is approved by your mentor.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Part B: highlight selected provider card and filter course dropdown
+const pbCourses = {{ pb_courses_json | tojson }};
+
+function selectProvider(id, el) {
+  document.querySelectorAll('.course-option').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  el.querySelector('input[type=radio]').checked = true;
+  filterCourses(id);
+}
+
+function filterCourses(providerId) {
+  const sel = document.getElementById('courseNameSelect');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">-- Select a course --</option>';
+  (pbCourses[providerId] || []).forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c; opt.textContent = c;
+    sel.appendChild(opt);
+  });
+}
+
+// On page load, filter if already selected
+document.addEventListener('DOMContentLoaded', () => {
+  const checked = document.querySelector('input[name="course_provider"]:checked');
+  if (checked) filterCourses(checked.value);
+
+  // Part C: sync hidden fields on radio change
+  document.querySelectorAll('input[name="course_option_id"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const label = radio.closest('label');
+      const provider = label.querySelector('small.fw-semibold')?.textContent?.trim() || '';
+      const title    = label.querySelector('.fw-bold')?.textContent?.trim() || '';
+      document.getElementById('pcProvider').value = provider;
+      document.getElementById('pcTitle').value    = title;
+    });
+  });
+
+  // Highlight Part C options on click
+  document.querySelectorAll('.part-c-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.part-c-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+    });
+  });
+});
+</script>
+{% endblock %}

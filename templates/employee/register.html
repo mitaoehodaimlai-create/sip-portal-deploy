@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Employee Registration – SIP Portal{% endblock %}
+{% block extra_head %}
+<style>
+.step-indicator { display:flex; gap:0; margin-bottom:2rem; }
+.step-item { flex:1; text-align:center; }
+.step-circle { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  margin:0 auto 6px; font-weight:700; border:3px solid #dee2e6; background:#fff; }
+.step-circle.active  { background:var(--primary); border-color:var(--primary); color:#fff; }
+.step-circle.done    { background:#198754; border-color:#198754; color:#fff; }
+.step-circle.pending { background:#f8f9fa; border-color:#dee2e6; color:#adb5bd; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-3">
+  <div class="col-md-6">
+
+    {# ─── Step indicator ──────────────────────────────── #}
+    <div class="step-indicator">
+      {% for num, label in [(1,"Verify Employee ID"),(2,"Set Password"),(3,"Complete")] %}
+      <div class="step-item">
+        <div class="step-circle {% if step > num %}done{% elif step == num %}active{% else %}pending{% endif %}">
+          {% if step > num %}<i class="bi bi-check-lg"></i>{% else %}{{ num }}{% endif %}
+        </div>
+        <small class="{% if step == num %}fw-bold text-primary{% else %}text-muted{% endif %}">{{ label }}</small>
+      </div>
+      {% endfor %}
+    </div>
+
+    {# ─── Step 1 : Verify Employee ID ─────────────────── #}
+    {% if step == 1 %}
+    <div class="card">
+      <div class="card-header text-center py-3">
+        <h5 class="mb-0">👤 Employee Registration</h5>
+        <small class="text-white-50">Step 1 of 2 – Verify Your Employee ID</small>
+      </div>
+      <div class="card-body p-4">
+        {% if error %}
+        <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endif %}
+        <div class="alert alert-info py-2 small mb-3">
+          <i class="bi bi-info-circle me-2"></i>
+          Your Employee ID must be pre-registered by the SIP Admin before you can self-register.
+          Contact the <strong>SIP Coordinator</strong> if your ID is not found.
+        </div>
+        <form method="post" action="/employee/verify-id">
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Employee ID <span class="text-danger">*</span></label>
+            <input type="text" name="employee_id" class="form-control form-control-lg"
+                   placeholder="e.g. EMP1234 / MIT2024001" required autofocus/>
+            <div class="form-text">Enter your MITAOE Employee / Staff ID.</div>
+          </div>
+          <button class="btn btn-primary w-100 btn-lg">
+            Verify Employee ID <i class="bi bi-arrow-right-circle ms-1"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    {# ─── Step 2 : Set Password ───────────────────────── #}
+    {% elif step == 2 %}
+    <div class="card">
+      <div class="card-header text-center py-3">
+        <h5 class="mb-0">🔒 Set Your Password</h5>
+        <small class="text-white-50">Step 2 of 2 – Complete Registration</small>
+      </div>
+      <div class="card-body p-4">
+        {% if error %}
+        <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endif %}
+
+        <div class="alert alert-success py-2 mb-3">
+          <i class="bi bi-check-circle me-2"></i>
+          Employee ID <strong>{{ emp.employee_id }}</strong> verified.
+          {% if emp.name %}Name on record: <strong>{{ emp.name }}</strong>{% endif %}
+        </div>
+
+        <form method="post" action="/employee/complete-registration">
+          <input type="hidden" name="employee_id" value="{{ emp.employee_id }}"/>
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+              <input type="text" name="full_name" class="form-control" required
+                     value="{{ emp.name or '' }}" placeholder="As per institute records"/>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Login Email <span class="text-danger">*</span></label>
+              <input type="email" name="email" class="form-control" required
+                     value="{{ emp.email or '' }}" placeholder="your.name@mitaoe.ac.in"/>
+              <div class="form-text">This will be your login username.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+              <input type="password" name="password" class="form-control"
+                     minlength="8" required placeholder="Min 8 characters"/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Confirm Password <span class="text-danger">*</span></label>
+              <input type="password" name="confirm_password" class="form-control"
+                     minlength="8" required placeholder="Re-enter password"/>
+            </div>
+          </div>
+          <div class="alert alert-light border mt-3 small">
+            <strong>Pre-filled from admin record:</strong><br>
+            Designation: {{ emp.designation or '—' }} &nbsp;|&nbsp;
+            Department: {{ emp.department or '—' }}
+          </div>
+          <button class="btn btn-success w-100 btn-lg mt-2">
+            <i class="bi bi-person-check me-2"></i>Complete Registration
+          </button>
+        </form>
+      </div>
+    </div>
+
+    {# ─── Step 3 : Success ────────────────────────────── #}
+    {% elif step == 3 %}
+    <div class="card text-center p-5">
+      <div style="font-size:4rem">🎉</div>
+      <h4 class="fw-bold mt-3 text-success">Registration Successful!</h4>
+      <p class="text-muted">{{ success }}</p>
+      <div class="alert alert-info py-2 mx-auto" style="max-width:360px">
+        <strong>Your Login:</strong><br>
+        Email: <code>{{ emp.email }}</code><br>
+        Password: <em>the password you just set</em>
+      </div>
+      <a href="/mentor/login" class="btn btn-primary btn-lg mt-3 px-5">
+        <i class="bi bi-box-arrow-in-right me-2"></i>Login as Mentor
+      </a>
+    </div>
+    {% endif %}
+
+    <div class="text-center mt-3 d-flex justify-content-center gap-3 small">
+      <a href="/" class="text-muted"><i class="bi bi-house me-1"></i>Home</a>
+      <a href="/mentor/login" class="text-muted"><i class="bi bi-person-badge me-1"></i>Mentor Login</a>
+      <a href="/student/login" class="text-muted"><i class="bi bi-person me-1"></i>Student Login</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

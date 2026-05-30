@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}Review Part {{ part }} – {{ student.name }}{% endblock %}
+{% block nav_items %}
+<li class="nav-item"><a class="nav-link text-white" href="/mentor/dashboard?part={{ part }}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/mentor/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a href="/mentor/dashboard?part={{ part }}" class="text-muted small"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+</div>
+
+{# Student header #}
+<div class="card mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-person-circle me-2"></i>{{ student.name }} &nbsp;—&nbsp; <strong>Part {{ part }}</strong></span>
+    <span class="badge rounded-pill fs-6
+      {% if rec.status=='Approved' %}bg-success{% elif rec.status=='Rejected' %}bg-danger
+      {% elif rec.status=='Resubmit' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+      {{ rec.status }}</span>
+  </div>
+  <div class="card-body">
+    <div class="row g-2 small">
+      <div class="col-md-3"><strong>Enrollment:</strong><br>{{ student.enrollment }}</div>
+      <div class="col-md-3"><strong>Section / Batch:</strong><br>{{ student.section }} / {{ student.batch }}</div>
+      <div class="col-md-3"><strong>Mobile:</strong><br>{{ student.mobile }}</div>
+      <div class="col-md-3"><strong>Email:</strong><br>{{ student.personal_email }}</div>
+    </div>
+  </div>
+</div>
+
+{# ─── PART A details ───────────────────────────────────────────────── #}
+{% if part == 'A' %}
+<div class="card mb-4" style="border-left:4px solid #ffc107">
+  <div class="card-header" style="background:#fff9e6"><i class="bi bi-award-fill me-2 text-warning"></i>CII-HP Mandatory Course — Part A (50 hrs)</div>
+  <div class="card-body">
+    <div class="row g-2">
+      <div class="col-md-4"><label class="text-muted small">Provider</label><div class="fw-semibold">{{ part_a_course.provider }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Course</label><div class="fw-semibold">{{ part_a_course.title }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Enrollment ID</label><div class="fw-semibold">{{ rec.cii_hp_enrollment_id or '—' }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Enrolled On</label><div>{{ rec.cii_hp_enrolled_date or '—' }}</div></div>
+      <div class="col-md-4">
+        <label class="text-muted small">Enrollment Proof</label><br>
+        {% if rec.cii_hp_proof %}
+        <a href="/{{ rec.cii_hp_proof }}" target="_blank" class="btn btn-sm btn-outline-warning"><i class="bi bi-eye me-1"></i>View Proof</a>
+        {% else %}<span class="badge bg-secondary">Not Uploaded</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card mb-4">
+  <div class="card-header"><i class="bi bi-briefcase me-2"></i>Part A – SIP Registration Details</div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="text-muted small">SIP Type</label><div class="fw-semibold">{{ rec.sip_type }}</div></div>
+      <div class="col-md-6"><label class="text-muted small">Organization</label><div class="fw-semibold">{{ rec.organization_name }}</div></div>
+      <div class="col-12"><label class="text-muted small">Address</label><div>{{ rec.organization_address }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Domain</label><div>{{ rec.internship_domain }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Duration</label><div>{{ rec.start_date }} → {{ rec.end_date }} ({{ rec.duration_weeks }} wks)</div></div>
+      <div class="col-md-4"><label class="text-muted small">Stipend</label><div>{{ rec.stipend }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Guide Name</label><div>{{ rec.guide_name }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Designation</label><div>{{ rec.guide_designation }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Contact</label><div>{{ rec.guide_contact }}</div></div>
+    </div>
+  </div>
+</div>
+<div class="card mb-4">
+  <div class="card-header"><i class="bi bi-paperclip me-2"></i>Uploaded Documents</div>
+  <div class="card-body">
+    <div class="row g-3">
+      {% for path, label, icon in [
+        (rec.enrollment_form,"SIP Enrollment Form","bi-file-earmark-person"),
+        (rec.annexure,"Annexure","bi-file-earmark-plus"),
+        (rec.undertaking,"Undertaking","bi-file-earmark-check"),
+        (rec.fees_receipt,"Fees Receipt","bi-receipt")] %}
+      <div class="col-md-3">
+        <div class="border rounded p-3 text-center h-100">
+          <i class="bi {{ icon }} fs-2 text-primary"></i>
+          <div class="fw-semibold mt-1 small">{{ label }}</div>
+          {% if path %}<a href="/{{ path }}" target="_blank" class="btn btn-sm btn-outline-primary mt-2"><i class="bi bi-eye"></i> View</a>
+          {% else %}<span class="badge bg-secondary mt-2">Not Uploaded</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{# ─── PART B details ───────────────────────────────────────────────── #}
+{% elif part == 'B' %}
+<div class="card mb-4" style="border-left:4px solid #6f42c1">
+  <div class="card-header" style="background:#f8f5ff"><i class="bi bi-mortarboard-fill me-2" style="color:#6f42c1"></i>Part B – Course Selected (50 hrs)</div>
+  <div class="card-body">
+    <div class="row g-2">
+      <div class="col-md-4"><label class="text-muted small">Provider</label>
+        <div class="fw-semibold">{{ rec.course_provider or '—' }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Course Name</label>
+        <div class="fw-semibold">{{ rec.course_name or '—' }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Enrollment ID</label>
+        <div>{{ rec.course_enrollment_id or '—' }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Enrolled On</label>
+        <div>{{ rec.course_enrolled_date or '—' }}</div></div>
+      <div class="col-md-4">
+        <label class="text-muted small">Enrollment Proof</label><br>
+        {% if rec.course_enrollment_proof %}
+        <a href="/{{ rec.course_enrollment_proof }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye me-1"></i>View</a>
+        {% else %}<span class="badge bg-secondary">Not Uploaded</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card mb-4">
+  <div class="card-header"><i class="bi bi-clipboard-data me-2"></i>Part B – Mid-term Progress</div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-md-6"><label class="text-muted small">Weeks Completed</label><div class="fw-semibold">{{ rec.weeks_completed }}</div></div>
+      <div class="col-md-6"><label class="text-muted small">Attendance / Progress</label><div class="fw-semibold">{{ rec.attendance_percent }}</div></div>
+      <div class="col-12"><label class="text-muted small">Work / Learning Summary</label><div class="border rounded p-2 bg-light">{{ rec.work_summary }}</div></div>
+      <div class="col-md-6"><label class="text-muted small">Skills / Technologies Gained</label><div class="border rounded p-2 bg-light">{{ rec.skills_gained }}</div></div>
+      <div class="col-md-6"><label class="text-muted small">Challenges Faced</label><div class="border rounded p-2 bg-light">{{ rec.challenges_faced or '—' }}</div></div>
+    </div>
+  </div>
+</div>
+<div class="card mb-4">
+  <div class="card-header"><i class="bi bi-paperclip me-2"></i>Documents</div>
+  <div class="card-body">
+    <div class="row g-3">
+      {% for path, label, icon in [
+        (rec.progress_report,"Progress Report","bi-file-earmark-text"),
+        (rec.attendance_sheet,"Attendance Sheet","bi-calendar-check")] %}
+      <div class="col-md-4">
+        <div class="border rounded p-3 text-center h-100">
+          <i class="bi {{ icon }} fs-2 text-primary"></i>
+          <div class="fw-semibold mt-1 small">{{ label }}</div>
+          {% if path %}<a href="/{{ path }}" target="_blank" class="btn btn-sm btn-outline-primary mt-2"><i class="bi bi-eye"></i> View</a>
+          {% else %}<span class="badge bg-secondary mt-2">Not Uploaded</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{# ─── PART C details ───────────────────────────────────────────────── #}
+{% elif part == 'C' %}
+<div class="card mb-4" style="border-left:4px solid #e85d04">
+  <div class="card-header" style="background:#fff5f0"><i class="bi bi-trophy-fill me-2" style="color:#e85d04"></i>Part C – Course / Internship Selected (30-40 hrs)</div>
+  <div class="card-body">
+    <div class="row g-2">
+      <div class="col-md-4"><label class="text-muted small">Provider</label>
+        <div class="fw-semibold">{{ rec.course_provider or '—' }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Course / Option</label>
+        <div class="fw-semibold">{{ rec.course_title or '—' }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Enrollment ID</label>
+        <div>{{ rec.course_enrollment_id or '—' }}</div></div>
+      <div class="col-md-4"><label class="text-muted small">Hours Completed</label>
+        <div class="fw-bold text-success fs-5">{{ rec.course_hours_completed or '—' }}</div></div>
+      <div class="col-md-4">
+        <label class="text-muted small">Completion Proof</label><br>
+        {% if rec.course_completion_proof %}
+        <a href="/{{ rec.course_completion_proof }}" target="_blank" class="btn btn-sm btn-outline-success"><i class="bi bi-eye me-1"></i>View Certificate</a>
+        {% else %}<span class="badge bg-secondary">Not Uploaded</span>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+<div class="card mb-4">
+  <div class="card-header"><i class="bi bi-journal-text me-2"></i>Part C – Final Report</div>
+  <div class="card-body">
+    <div class="row g-3">
+      <div class="col-12"><label class="text-muted small">Project / Work Title</label><div class="fw-semibold fs-5">{{ rec.project_title }}</div></div>
+      <div class="col-12"><label class="text-muted small">Description</label><div class="border rounded p-2 bg-light">{{ rec.project_description }}</div></div>
+      <div class="col-md-6"><label class="text-muted small">Learning Outcomes</label><div class="border rounded p-2 bg-light">{{ rec.learning_outcomes }}</div></div>
+      <div class="col-md-6"><label class="text-muted small">Overall Experience</label><div class="border rounded p-2 bg-light">{{ rec.overall_experience or '—' }}</div></div>
+    </div>
+  </div>
+</div>
+<div class="card mb-4">
+  <div class="card-header"><i class="bi bi-paperclip me-2"></i>Documents</div>
+  <div class="card-body">
+    <div class="row g-3">
+      {% for path, label, icon in [
+        (rec.completion_certificate,"Completion Certificate","bi-award"),
+        (rec.final_report,"Final Report","bi-file-earmark-text"),
+        (rec.presentation,"Presentation","bi-file-earmark-slides"),
+        (rec.noc_letter,"NOC / Relieving Letter","bi-file-earmark-check")] %}
+      <div class="col-md-3">
+        <div class="border rounded p-3 text-center h-100">
+          <i class="bi {{ icon }} fs-2 text-primary"></i>
+          <div class="fw-semibold mt-1 small">{{ label }}</div>
+          {% if path %}<a href="/{{ path }}" target="_blank" class="btn btn-sm btn-outline-primary mt-2"><i class="bi bi-eye"></i> View</a>
+          {% else %}<span class="badge bg-secondary mt-2">Not Uploaded</span>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{# ─── Decision Form ─────────────────────────────────────────────────── #}
+<div class="card border-2" style="border-color:var(--accent)!important">
+  <div class="card-header" style="background:var(--accent)">
+    <i class="bi bi-clipboard2-check me-2"></i>Mentor Decision – Part {{ part }}
+  </div>
+  <div class="card-body p-4">
+    {% if rec.mentor_remarks %}
+    <div class="alert alert-light border mb-3"><strong>Previous Remarks:</strong> {{ rec.mentor_remarks }}</div>
+    {% endif %}
+    <form method="post">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Remarks / Feedback</label>
+        <textarea name="remarks" class="form-control" rows="3"
+                  placeholder="Add comments for the student…">{{ rec.mentor_remarks or '' }}</textarea>
+      </div>
+      <div class="d-flex gap-3 flex-wrap">
+        <button type="submit" name="action" value="approve" class="btn btn-success btn-lg px-4"
+                onclick="return confirm('Approve Part {{ part }} for {{ student.name }}?')">
+          <i class="bi bi-check-circle me-2"></i>Approve
+        </button>
+        <button type="submit" name="action" value="resubmit" class="btn btn-warning btn-lg px-4">
+          <i class="bi bi-arrow-repeat me-2"></i>Request Resubmission
+        </button>
+        <button type="submit" name="action" value="reject" class="btn btn-danger btn-lg px-4"
+                onclick="return confirm('Reject Part {{ part }}?')">
+          <i class="bi bi-x-circle me-2"></i>Reject
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

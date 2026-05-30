@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Mentors – Admin{% endblock %}
+{% block nav_items %}
+<li class="nav-item"><a class="nav-link text-white" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/students"><i class="bi bi-person-lines-fill"></i> Students</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/registrations"><i class="bi bi-list-check"></i> Registrations</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h5 class="fw-bold mb-0"><i class="bi bi-person-badge me-2"></i>Mentors ({{ mentors|length }})</h5>
+  <a href="/admin/mentors/add" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Add Mentor</a>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th><th>Name</th><th>Login Email</th>
+          <th class="text-center">Students</th>
+          <th class="text-center">Part A ✓</th>
+          <th class="text-center">Part B ✓</th>
+          <th class="text-center">Part C ✓</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in mentors %}
+        {% set s = stats[m.id] %}
+        <tr>
+          <td class="text-muted small">{{ loop.index }}</td>
+          <td class="fw-semibold">{{ m.name }}</td>
+          <td class="small text-muted">{{ m.email }}</td>
+          <td class="text-center"><span class="badge bg-primary rounded-pill">{{ s.students }}</span></td>
+          <td class="text-center"><span class="badge bg-success rounded-pill">{{ s.a_approved }}</span></td>
+          <td class="text-center"><span class="badge rounded-pill" style="background:#6f42c1">{{ s.b_approved }}</span></td>
+          <td class="text-center"><span class="badge rounded-pill" style="background:#e85d04">{{ s.c_approved }}</span></td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="/admin/mentors/{{ m.id }}/edit" class="btn btn-sm btn-outline-primary" title="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="post" action="/admin/mentors/{{ m.id }}/reset-password"
+                    onsubmit="return confirm('Reset {{ m.name }} password to mentor@123?')">
+                <button class="btn btn-sm btn-outline-warning" title="Reset Password">
+                  <i class="bi bi-key"></i>
+                </button>
+              </form>
+              <form method="post" action="/admin/mentors/{{ m.id }}/delete"
+                    onsubmit="return confirm('Deactivate {{ m.name }}?')">
+                <button class="btn btn-sm btn-outline-danger" title="Deactivate">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No mentors found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

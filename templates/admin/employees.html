@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Employee Whitelist – Admin{% endblock %}
+{% block nav_items %}
+<li class="nav-item dropdown">
+  <a class="nav-link dropdown-toggle text-white" href="#" data-bs-toggle="dropdown"><i class="bi bi-gear"></i> Admin</a>
+  <ul class="dropdown-menu">
+    <li><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+    <li><a class="dropdown-item" href="/admin/students"><i class="bi bi-person-lines-fill me-2"></i>Student Accounts</a></li>
+    <li><a class="dropdown-item" href="/admin/mentors"><i class="bi bi-person-badge me-2"></i>Mentor Accounts</a></li>
+    <li><a class="dropdown-item fw-bold" href="/admin/employees"><i class="bi bi-id-card me-2"></i>Employee Whitelist</a></li>
+    <li><hr class="dropdown-divider"/></li>
+    <li><a class="dropdown-item" href="/admin/upload-students"><i class="bi bi-people-fill me-2"></i>Student List Upload</a></li>
+    <li><a class="dropdown-item" href="/admin/upload-excel"><i class="bi bi-file-earmark-excel me-2"></i>Full Excel Upload</a></li>
+    <li><a class="dropdown-item" href="/admin/registrations"><i class="bi bi-list-check me-2"></i>All Registrations</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h5 class="fw-bold mb-0"><i class="bi bi-id-card me-2"></i>Employee Whitelist</h5>
+    <small class="text-muted">Pre-register employee IDs so faculty can self-register as Mentors.</small>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="/admin/dashboard" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+    <a href="/admin/employees/add" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle me-1"></i>Add Employee</a>
+  </div>
+</div>
+
+{% if error  %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+{% if result %}<div class="alert alert-success"><i class="bi bi-check-circle me-2"></i>{{ result }}</div>{% endif %}
+
+{# ─── Bulk Upload Card ─────────────────────────────────────────── #}
+<div class="card mb-4">
+  <div class="card-header fw-bold"><i class="bi bi-upload me-2"></i>Bulk Upload Employee List</div>
+  <div class="card-body">
+    <div class="row g-3 align-items-start">
+      <div class="col-md-7">
+        <div class="alert alert-info small mb-3">
+          <strong>Accepted format — Excel (.xlsx) or CSV</strong><br>
+          Required columns: <code>Employee ID</code> (or EmpID / Staff ID)<br>
+          Optional columns: <code>Name</code>, <code>Designation</code>, <code>Department</code>, <code>Email</code>
+        </div>
+        <form method="post" action="/admin/upload-employees" enctype="multipart/form-data" class="d-flex gap-2">
+          <input type="file" name="employee_file" class="form-control" accept=".xlsx,.xls,.csv" required/>
+          <button class="btn btn-primary text-nowrap"><i class="bi bi-cloud-upload me-1"></i>Upload</button>
+        </form>
+      </div>
+      <div class="col-md-5">
+        <p class="small text-muted mb-2">Sample format:</p>
+        <table class="table table-bordered table-sm small mb-0">
+          <thead class="table-warning">
+            <tr><th>Employee ID</th><th>Name</th><th>Designation</th><th>Department</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>EMP1001</td><td>Dr. A. Sharma</td><td>Assistant Professor</td><td>CSE-AIML</td></tr>
+            <tr><td>EMP1002</td><td>Prof. B. Patil</td><td>Associate Professor</td><td>CSE-AIML</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ─── Employee Table ────────────────────────────────────────────── #}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-list-ul me-2"></i>Authorized Employees ({{ employees|length }})</span>
+    <small class="text-muted">
+      <span class="badge bg-success me-1">{{ employees|selectattr('is_registered')|list|length }} Registered</span>
+      <span class="badge bg-warning text-dark">{{ employees|rejectattr('is_registered')|list|length }} Pending</span>
+    </small>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Employee ID</th>
+          <th>Name</th>
+          <th>Designation</th>
+          <th>Department</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Added On</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in employees %}
+        <tr>
+          <td class="text-muted small">{{ loop.index }}</td>
+          <td><code>{{ e.employee_id }}</code></td>
+          <td class="fw-semibold">{{ e.name or '—' }}</td>
+          <td class="small">{{ e.designation or '—' }}</td>
+          <td class="small">{{ e.department or '—' }}</td>
+          <td class="small">{{ e.email or '—' }}</td>
+          <td>
+            {% if e.is_registered %}
+              <span class="badge bg-success">Registered</span>
+              {% if e.registered_at %}
+              <div class="text-muted" style="font-size:0.7rem">{{ e.registered_at.strftime('%d %b %Y') }}</div>
+              {% endif %}
+            {% else %}
+              <span class="badge bg-warning text-dark">Pending</span>
+            {% endif %}
+          </td>
+          <td class="small text-muted">{{ e.added_at.strftime('%d %b %Y') if e.added_at else '—' }}</td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="/admin/employees/{{ e.id }}/edit" class="btn btn-sm btn-outline-secondary" title="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="post" action="/admin/employees/{{ e.id }}/delete"
+                    onsubmit="return confirm('Remove {{ e.name or e.employee_id }} from whitelist?{% if e.is_registered %} This will NOT delete their Mentor account.{% endif %}')">
+                <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" class="text-center text-muted py-4">
+            No employees in whitelist. Use the form above or
+            <a href="/admin/employees/add">add one manually</a>.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="alert alert-light border mt-3 small">
+  <i class="bi bi-info-circle me-2"></i>
+  Employees self-register at <code>/employee/register</code> using their Employee ID.
+  Once registered their status changes to <strong>Registered</strong> and a Mentor account is created automatically.
+  Deleting from this list does <em>not</em> remove their Mentor account.
+</div>
+
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Mentor Login – SIP Portal{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header text-center py-3">
+        <h5 class="mb-0">👩‍🏫 Mentor Login</h5>
+        <small>Summer Internship Program 2026-27</small>
+      </div>
+      <div class="card-body p-4">
+        {% if error %}
+        <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endif %}
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Institute Email</label>
+            <input type="email" name="email" class="form-control form-control-lg"
+                   placeholder="yourname@mitaoe.ac.in" required autofocus/>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Password</label>
+            <input type="password" name="password" class="form-control form-control-lg"
+                   placeholder="Default: mentor@123" required/>
+          </div>
+          <button class="btn btn-primary w-100 btn-lg">Login <i class="bi bi-arrow-right-circle ms-1"></i></button>
+        </form>
+        <div class="text-center mt-3">
+          <small class="text-muted">Default password: <strong>mentor@123</strong><br>Change it after first login.</small>
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-3">
+      <a href="/" class="text-muted small"><i class="bi bi-arrow-left"></i> Back to Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

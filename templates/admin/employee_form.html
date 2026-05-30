@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if emp else 'Add' }} Employee – Admin{% endblock %}
+{% block nav_items %}
+<li class="nav-item dropdown">
+  <a class="nav-link dropdown-toggle text-white" href="#" data-bs-toggle="dropdown"><i class="bi bi-gear"></i> Admin</a>
+  <ul class="dropdown-menu">
+    <li><a class="dropdown-item" href="/admin/dashboard"><i class="bi bi-speedometer2 me-2"></i>Dashboard</a></li>
+    <li><a class="dropdown-item" href="/admin/students"><i class="bi bi-person-lines-fill me-2"></i>Student Accounts</a></li>
+    <li><a class="dropdown-item" href="/admin/mentors"><i class="bi bi-person-badge me-2"></i>Mentor Accounts</a></li>
+    <li><a class="dropdown-item fw-bold" href="/admin/employees"><i class="bi bi-id-card me-2"></i>Employee Whitelist</a></li>
+    <li><hr class="dropdown-divider"/></li>
+    <li><a class="dropdown-item" href="/admin/upload-students"><i class="bi bi-people-fill me-2"></i>Student List Upload</a></li>
+    <li><a class="dropdown-item" href="/admin/upload-excel"><i class="bi bi-file-earmark-excel me-2"></i>Full Excel Upload</a></li>
+    <li><a class="dropdown-item" href="/admin/registrations"><i class="bi bi-list-check me-2"></i>All Registrations</a></li>
+  </ul>
+</li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-6">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0">
+        <i class="bi bi-{{ 'pencil-square' if emp else 'person-plus' }} me-2"></i>
+        {{ 'Edit Employee' if emp else 'Add Employee to Whitelist' }}
+      </h5>
+      <a href="/admin/employees" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Back</a>
+    </div>
+
+    <div class="card">
+      <div class="card-body p-4">
+
+        {% if error %}
+        <div class="alert alert-danger py-2">{{ error }}</div>
+        {% endif %}
+
+        <div class="alert alert-info small mb-4">
+          <i class="bi bi-info-circle me-2"></i>
+          The employee will use their <strong>Employee ID</strong> to self-register at
+          <code>/employee/register</code> and set their own password.
+          Only the Employee ID field is mandatory.
+        </div>
+
+        <form method="post" action="{{ '/admin/employees/' + emp.id|string + '/edit' if emp else '/admin/employees/add' }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Employee ID <span class="text-danger">*</span></label>
+            <input type="text" name="employee_id" class="form-control"
+                   value="{{ emp.employee_id if emp else '' }}"
+                   placeholder="e.g. EMP1001 / MIT2024001"
+                   {{ 'readonly' if emp and emp.is_registered else '' }}
+                   required autofocus/>
+            {% if emp and emp.is_registered %}
+            <div class="form-text text-warning"><i class="bi bi-lock me-1"></i>Employee has already registered — ID cannot be changed.</div>
+            {% else %}
+            <div class="form-text">This is what the employee will enter during self-registration.</div>
+            {% endif %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name</label>
+            <input type="text" name="name" class="form-control"
+                   value="{{ emp.name or '' if emp else '' }}"
+                   placeholder="Dr. / Prof. Full Name"/>
+            <div class="form-text">Will be pre-filled in the registration form.</div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Designation</label>
+              <input type="text" name="designation" class="form-control"
+                     value="{{ emp.designation or '' if emp else '' }}"
+                     placeholder="Assistant Professor"/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Department</label>
+              <input type="text" name="department" class="form-control"
+                     value="{{ emp.department or '' if emp else '' }}"
+                     placeholder="CSE – AI &amp; ML"/>
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" name="email" class="form-control"
+                   value="{{ emp.email or '' if emp else '' }}"
+                   placeholder="name@mitaoe.ac.in"/>
+            <div class="form-text">Pre-filled during self-registration (employee can change it).</div>
+          </div>
+
+          {% if emp %}
+          <div class="alert alert-light border small mb-4">
+            <strong>Registration Status:</strong>
+            {% if emp.is_registered %}
+              <span class="badge bg-success">Registered</span>
+              {% if emp.registered_at %} on {{ emp.registered_at.strftime('%d %b %Y') }}{% endif %}
+            {% else %}
+              <span class="badge bg-warning text-dark">Pending</span> — not yet self-registered
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary flex-fill">
+              <i class="bi bi-{{ 'save' if emp else 'plus-circle' }} me-2"></i>
+              {{ 'Save Changes' if emp else 'Add to Whitelist' }}
+            </button>
+            <a href="/admin/employees" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

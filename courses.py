@@ -1,0 +1,141 @@
+"""SIP 2026-27 Course Catalog — CSE AI&ML, MITAOE"""
+
+PART_A_COURSE = {
+    "provider": "CII & HP Initiative",
+    "title": "Foundational Course on Applied Machine Learning and AI",
+    "subtitle": "Including Project Design with Mentor",
+    "hours": 50,
+    "type": "Mandatory for ALL SY & TY BTech Students",
+    "enrollment_link": "https://docs.google.com/spreadsheets/d/1F90ELobtgfHGCmCBN8gdOYTJL6W4_gTiB6M3KERHEgo/edit?gid=996721510#gid=996721510",
+    "deadline": "29th May 2026",
+    "note": "Enrollment through the Google Sheet link provided above.",
+}
+
+PART_B_OPTIONS = [
+    {
+        "id": "cisco",
+        "provider": "AICTE – Cisco NetAcad",
+        "courses": [
+            "Introduction to Modern AI",
+            "Apply AI: Analyze Customer Reviews",
+            "Data Analytics Essentials",
+        ],
+        "hours": 50,
+        "subtitle": "Select any ONE course (Including Project Design with Mentor)",
+        "link": "https://www.netacad.com",
+        "deadline": "25th May 2026",
+        "note": "Enroll via Cisco NetAcad portal. Use MITAOE institutional access.",
+    },
+    {
+        "id": "ibm_edunet",
+        "provider": "AICTE – IBM SkillsBuild / EduNet Foundation",
+        "courses": [
+            "AI, ML, Cloud Computing & Emerging Technologies",
+        ],
+        "hours": 50,
+        "subtitle": "For students who could NOT register for the Cisco course",
+        "link": "https://internship.aicte-india.org/internship-details.php?uid=SU5URVJOU0hJUF8xNzc3NjM5MDY0NjlmNDllOThlMTA1ZA==",
+        "deadline": "27th May – 2nd June 2026",
+        "note": "AICTE-approved EduNet course covering AI, ML, Cloud & Emerging Technologies.",
+    },
+]
+
+PART_C_OPTIONS = [
+    {
+        "id": "aws_genai",
+        "provider": "AWS Academy",
+        "title": "AWS Academy Generative AI Foundations",
+        "hours": 30,
+        "link": "",
+        "note": "Enrollment via MITAOE AWS Academy — email will be received by 2nd June 2026.",
+        "self_register": False,
+    },
+    {
+        "id": "aws_cloud",
+        "provider": "AWS Academy",
+        "title": "AWS Academy Cloud Foundations",
+        "hours": 30,
+        "link": "",
+        "note": "Enrollment via MITAOE AWS Academy — email will be received by 2nd June 2026.",
+        "self_register": False,
+    },
+    {
+        "id": "aws_datacenter",
+        "provider": "AWS Academy",
+        "title": "AWS Academy Data Center Technician",
+        "hours": 30,
+        "link": "",
+        "note": "Enrollment via MITAOE AWS Academy — email will be received by 2nd June 2026.",
+        "self_register": False,
+    },
+    {
+        "id": "ibm_qiskit",
+        "provider": "IBM Quantum Computing",
+        "title": "Qiskit Global Summer School 2026",
+        "hours": 30,
+        "link": "https://www.ibm.com/quantum/blog/qiskit-summer-school-2026",
+        "note": "Self-registration via IBM Quantum portal.",
+        "self_register": True,
+    },
+    {
+        "id": "ibm_quantum_foundations",
+        "provider": "IBM Quantum Computing",
+        "title": "Foundations of Quantum Computing",
+        "hours": 30,
+        "link": "https://quantum.cloud.ibm.com/learning/en/courses",
+        "note": "Self-registration via IBM Quantum Learning portal.",
+        "self_register": True,
+    },
+    {
+        "id": "google_agentic",
+        "provider": "Google",
+        "title": "Agentic AI on Google Cloud",
+        "hours": 30,
+        "link": "https://www.skills.google/paths/3273",
+        "note": "Self-registration via Google Skills portal.",
+        "self_register": True,
+    },
+    {
+        "id": "task_internship",
+        "provider": "Task Based Internship",
+        "title": "Online / Offline Work-Based Internship at Startup or SME",
+        "hours": 40,
+        "link": "",
+        "note": "Student identifies internship with PRIOR approval of respective mentor. Minimum 40 hours.",
+        "self_register": True,
+    },
+    {
+        "id": "research_project",
+        "provider": "Research / Project Based",
+        "title": "Research Work or Product-Based Project with Faculty",
+        "hours": 40,
+        "link": "",
+        "note": "Work with faculty guide. Prior mentor approval required.",
+        "self_register": True,
+    },
+    {
+        "id": "survey_internship",
+        "provider": "Survey Based",
+        "title": "Survey-Based Internship",
+        "hours": 40,
+        "link": "",
+        "note": "Field survey or data collection project. Prior mentor approval required.",
+        "self_register": True,
+    },
+    {
+        "id": "community_internship",
+        "provider": "Community Based Internship",
+        "title": "Department-Level Technical Community Work",
+        "hours": 30,
+        "link": "",
+        "note": "Enhances Teamwork & Leadership. Work as teammates in a technical community. Contact HoD or SIP Coordinator.",
+        "self_register": False,
+    },
+]
+
+SIP_SUMMARY = {
+    "total_hours": "120 – 150 hours",
+    "part_a": {"label": "Part A", "hours": 50, "type": "Mandatory"},
+    "part_b": {"label": "Part B", "hours": 50, "type": "Select One"},
+    "part_c": {"label": "Part C", "hours": "30 – 40", "type": "Select One"},
+}

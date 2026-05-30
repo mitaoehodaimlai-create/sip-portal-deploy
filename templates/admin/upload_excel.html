@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Upload Excel – Admin{% endblock %}
+{% block nav_items %}
+<li class="nav-item"><a class="nav-link text-white" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/students"><i class="bi bi-person-lines-fill"></i> Students</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+{% block content %}
+<div class="mb-3"><a href="/admin/dashboard" class="text-muted small"><i class="bi bi-arrow-left"></i> Back to Dashboard</a></div>
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="bi bi-file-earmark-excel me-2"></i>Upload Student–Mentor Excel</h6>
+      </div>
+      <div class="card-body p-4">
+        {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+        {% if result %}<div class="alert alert-success"><i class="bi bi-check-circle me-2"></i>{{ result }}</div>{% endif %}
+
+        <div class="alert alert-info small mb-4">
+          <strong>Expected format:</strong> Excel file with header at row 8 containing columns:<br>
+          <code>SR NO | ENROLMENT NUMBER | STUDENT NAME | SECTION | BATCH | INST EMAIL | PERSONAL EMAIL | MOBILE | MENTOR</code><br>
+          Mentor names are forward-filled — only the first row of each group needs a mentor name.
+          Only <strong>new</strong> students/mentors are added; existing records are not overwritten.
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Select Excel File (.xlsx) <span class="text-danger">*</span></label>
+            <input type="file" name="excel_file" class="form-control form-control-lg"
+                   accept=".xlsx,.xls" required/>
+          </div>
+          <button class="btn btn-primary btn-lg px-5">
+            <i class="bi bi-upload me-2"></i>Upload &amp; Import
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-header bg-light"><small class="fw-semibold text-muted">QUICK ACTIONS</small></div>
+      <div class="card-body d-flex flex-wrap gap-2">
+        <a href="/admin/students" class="btn btn-outline-primary btn-sm"><i class="bi bi-person-lines-fill me-1"></i>View All Students</a>
+        <a href="/admin/mentors"  class="btn btn-outline-primary btn-sm"><i class="bi bi-person-badge me-1"></i>View All Mentors</a>
+        <a href="/admin/students/add" class="btn btn-outline-success btn-sm"><i class="bi bi-person-plus me-1"></i>Add Student Manually</a>
+        <a href="/admin/mentors/add"  class="btn btn-outline-success btn-sm"><i class="bi bi-person-plus me-1"></i>Add Mentor Manually</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Students – Admin{% endblock %}
+{% block nav_items %}
+<li class="nav-item"><a class="nav-link text-white" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/mentors"><i class="bi bi-person-badge"></i> Mentors</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/registrations"><i class="bi bi-list-check"></i> Registrations</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h5 class="fw-bold mb-0"><i class="bi bi-person-lines-fill me-2"></i>Students ({{ students|length }})</h5>
+  <a href="/admin/students/add" class="btn btn-success"><i class="bi bi-person-plus me-1"></i>Add Student</a>
+</div>
+
+<div class="card mb-3 p-3">
+  <form class="row g-2 align-items-end" method="get">
+    <div class="col-md-5">
+      <label class="form-label small fw-semibold">Search Name / Enrollment</label>
+      <input type="text" name="search" class="form-control" value="{{ search }}" placeholder="Search…"/>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold">Filter by Mentor</label>
+      <select name="mentor_id" class="form-select">
+        <option value="0">All Mentors</option>
+        {% for m in mentors %}
+        <option value="{{ m.id }}" {% if sel_mentor == m.id %}selected{% endif %}>{{ m.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button class="btn btn-primary w-100">Filter</button>
+      <a href="/admin/students" class="btn btn-outline-secondary">Clear</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th><th>Name</th><th>Enrollment</th><th>Sec/Batch</th>
+          <th>Mentor</th><th>Mobile</th>
+          <th class="text-center">Part A</th>
+          <th class="text-center">Part B</th>
+          <th class="text-center">Part C</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td class="text-muted small">{{ loop.index }}</td>
+          <td class="fw-semibold">{{ s.name }}</td>
+          <td><code>{{ s.enrollment }}</code></td>
+          <td>{{ s.section }}/{{ s.batch }}</td>
+          <td class="small">{{ s.mentor.name if s.mentor else '—' }}</td>
+          <td class="small">{{ s.mobile }}</td>
+          {% for part in [s.part_a, s.part_b, s.part_c] %}
+          <td class="text-center">
+            {% if part %}
+            <span class="badge rounded-pill
+              {% if part.status=='Approved' %}bg-success
+              {% elif part.status=='Pending' %}bg-warning text-dark
+              {% elif part.status=='Rejected' %}bg-danger
+              {% elif part.status=='Resubmit' %}bg-info text-dark
+              {% endif %}" style="font-size:.7rem">{{ part.status }}</span>
+            {% else %}<span class="text-muted" style="font-size:.75rem">—</span>{% endif %}
+          </td>
+          {% endfor %}
+          <td>
+            <div class="d-flex gap-1">
+              <a href="/admin/students/{{ s.id }}/edit" class="btn btn-sm btn-outline-primary" title="Edit">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="post" action="/admin/students/{{ s.id }}/reset-password" style="display:inline"
+                    onsubmit="return confirm('Reset password for {{ s.name }} to enrollment number?')">
+                <button class="btn btn-sm btn-outline-warning" title="Reset Password">
+                  <i class="bi bi-key"></i>
+                </button>
+              </form>
+              <form method="post" action="/admin/students/{{ s.id }}/delete" style="display:inline"
+                    onsubmit="return confirm('Deactivate {{ s.name }}?')">
+                <button class="btn btn-sm btn-outline-danger" title="Deactivate">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No students found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

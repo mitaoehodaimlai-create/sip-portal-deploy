@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Admin Login – SIP Portal{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-4">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-header text-center py-3">
+        <h5 class="mb-0">🔐 Admin Login</h5>
+        <small>SIP Coordinator – MITAOE CSE AI&ML</small>
+      </div>
+      <div class="card-body p-4">
+        {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+        <form method="post">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Username</label>
+            <input type="text" name="username" class="form-control form-control-lg"
+                   placeholder="admin" required autofocus/>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Password</label>
+            <input type="password" name="password" class="form-control form-control-lg" required/>
+          </div>
+          <button class="btn btn-primary w-100 btn-lg">Login <i class="bi bi-arrow-right-circle ms-1"></i></button>
+        </form>
+      </div>
+    </div>
+    <div class="text-center mt-3">
+      <a href="/" class="text-muted small"><i class="bi bi-arrow-left"></i> Back to Home</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}All Registrations – Admin{% endblock %}
+{% block nav_items %}
+<li class="nav-item"><a class="nav-link text-white" href="/admin/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/students"><i class="bi bi-person-lines-fill"></i> Students</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/mentors"><i class="bi bi-person-badge"></i> Mentors</a></li>
+<li class="nav-item"><a class="nav-link text-white" href="/admin/logout"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h5 class="fw-bold mb-0"><i class="bi bi-list-check me-2"></i>All SIP Registrations</h5>
+</div>
+
+{# Part Tabs #}
+<ul class="nav nav-tabs mb-3">
+  {% for lbl, label, color in [("A","Part A – Registration","#1a3c6e"),("B","Part B – Mid-term","#6f42c1"),("C","Part C – Completion","#e85d04")] %}
+  <li class="nav-item">
+    <a class="nav-link {% if active_part == lbl %}active fw-bold{% endif %}"
+       href="/admin/registrations?part={{ lbl }}"
+       style="{% if active_part == lbl %}color:{{ color }};border-bottom:3px solid {{ color }}{% endif %}">
+      {{ label }}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+
+{# Status Filter #}
+<div class="d-flex gap-2 flex-wrap mb-3">
+  {% set base = "/admin/registrations?part=" ~ active_part %}
+  <a href="{{ base }}" class="btn btn-sm {% if not filter_status %}btn-primary{% else %}btn-outline-primary{% endif %}">All ({{ records|length }})</a>
+  {% for st, cls in [("Pending","warning"),("Approved","success"),("Rejected","danger"),("Resubmit","info")] %}
+  <a href="{{ base }}&status={{ st }}"
+     class="btn btn-sm {% if filter_status == st %}btn-{{ cls }}{% if st in ['Pending','Resubmit'] %} text-dark{% endif %}{% else %}btn-outline-{{ cls }}{% endif %}">
+    {{ st }}
+  </a>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th><th>Student</th><th>Enrollment</th><th>Sec/Batch</th><th>Mentor</th>
+          {% if active_part == 'A' %}
+            <th>SIP Type</th><th>Organization</th>
+          {% elif active_part == 'B' %}
+            <th>Weeks</th><th>Attendance</th>
+          {% else %}
+            <th colspan="2">Project Title</th>
+          {% endif %}
+          <th>Submitted</th><th>Reviewed</th><th>Status</th><th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rec in records %}
+        {% set s = students.get(rec.student_id) %}
+        {% set m = mentors.get(s.mentor_id) if s else None %}
+        <tr>
+          <td class="text-muted small">{{ loop.index }}</td>
+          <td class="fw-semibold">{{ s.name if s else '—' }}</td>
+          <td><code>{{ s.enrollment if s else '—' }}</code></td>
+          <td class="small">{{ s.section if s else '' }}/{{ s.batch if s else '' }}</td>
+          <td class="small">{{ m.name if m else '—' }}</td>
+
+          {% if active_part == 'A' %}
+            <td style="font-size:.8rem">{{ rec.sip_type }}</td>
+            <td style="font-size:.8rem">{{ rec.organization_name }}</td>
+          {% elif active_part == 'B' %}
+            <td>{{ rec.weeks_completed }}w</td>
+            <td>{{ rec.attendance_percent }}</td>
+          {% else %}
+            <td colspan="2" style="font-size:.82rem">{{ rec.project_title }}</td>
+          {% endif %}
+
+          <td style="font-size:.78rem">{{ rec.submitted_at.strftime('%d %b %Y') if rec.submitted_at else '—' }}</td>
+          <td style="font-size:.78rem">{{ rec.reviewed_at.strftime('%d %b %Y') if rec.reviewed_at else '—' }}</td>
+          <td>
+            <span class="badge rounded-pill
+              {% if rec.status == 'Approved' %}bg-success
+              {% elif rec.status == 'Rejected' %}bg-danger
+              {% elif rec.status == 'Resubmit' %}bg-warning text-dark
+              {% else %}bg-secondary{% endif %}">
+              {{ rec.status }}
+            </span>
+          </td>
+          <td style="font-size:.78rem;max-width:160px" class="text-muted">
+            {{ rec.mentor_remarks[:60] ~ '…' if rec.mentor_remarks and rec.mentor_remarks|length > 60 else rec.mentor_remarks or '—' }}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="13" class="text-center text-muted py-4">No records found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
