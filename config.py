@@ -1,25 +1,21 @@
 """
 SIP Portal – Central Configuration
 ====================================
-Edit this file to change admin credentials, app settings, and JWT secret.
-Changes take effect immediately on the next server restart.
+Secrets are read from environment variables first, then fall back to the
+hardcoded defaults below (safe for local dev, override in production).
 """
+import os
 
-# ─── Admin Credentials (hardcoded in code) ───────────────────────────────────
-# These are the ONLY valid admin credentials. Stored as bcrypt hash in DB at
-# startup; changing them here + restarting the server updates the DB hash.
-
-ADMIN_USERNAME  = "sipadmin"          # Change this to your preferred username
-ADMIN_PASSWORD  = "MITAOE@SIP2026"    # Change this to a strong password
-ADMIN_NAME      = "SIP Coordinator"   # Display name shown in admin dashboard
+# ─── Admin Credentials ───────────────────────────────────────────────────────
+ADMIN_USERNAME  = os.getenv("ADMIN_USERNAME",  "sipadmin")
+ADMIN_PASSWORD  = os.getenv("ADMIN_PASSWORD",  "MITAOE@SIP2026")
+ADMIN_NAME      = os.getenv("ADMIN_NAME",       "SIP Coordinator")
 
 # ─── Default Passwords ───────────────────────────────────────────────────────
-# Students: default password = their PRN / Enrollment Number (set at upload)
-# Employees / Mentors: set their own password during self-registration
-DEFAULT_STUDENT_PASSWORD_IS_PRN = True   # If True, password = PRN on creation
+DEFAULT_STUDENT_PASSWORD_IS_PRN = True
 
 # ─── JWT / Session ───────────────────────────────────────────────────────────
-SECRET_KEY          = "sip-mitaoe-aiml-2026-!!change-in-production!!"
+SECRET_KEY          = os.getenv("SECRET_KEY", "sip-mitaoe-aiml-2026-!!change-in-production!!")
 TOKEN_EXPIRE_HOURS  = 8
 
 # ─── Application ─────────────────────────────────────────────────────────────

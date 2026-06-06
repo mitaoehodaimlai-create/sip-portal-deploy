@@ -2,9 +2,18 @@ from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text, B
 from sqlalchemy.orm import DeclarativeBase, relationship, sessionmaker
 from datetime import datetime
 import enum
+import os
 
-DATABASE_URL = "sqlite:///./sip_portal.db"
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+_db_url = os.getenv("DATABASE_URL", "sqlite:///./sip_portal.db")
+# Supabase / Heroku return "postgres://" but SQLAlchemy requires "postgresql://"
+if _db_url.startswith("postgres://"):
+    _db_url = _db_url.replace("postgres://", "postgresql://", 1)
+
+if "sqlite" in _db_url:
+    engine = create_engine(_db_url, connect_args={"check_same_thread": False})
+else:
+    engine = create_engine(_db_url, pool_pre_ping=True)
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 

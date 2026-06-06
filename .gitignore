@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.pyc
+.env
+.env.*
+sip_portal.db
+uploads/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/

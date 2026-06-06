@@ -1,21 +1,35 @@
+---
+title: SIP Portal MITAOE
+emoji: 🎓
+colorFrom: blue
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # SIP Portal – MITAOE CSE AI&ML (2026-27)
 
 Summer Internship Program registration and mentor-approval web application.
 
-## Quick Start
+## Quick Start (Local)
 
 ```bash
-# 1. Install dependencies
 pip3 install -r requirements.txt
-
-# 2. Seed the database (run once)
 python3 seed.py
-
-# 3. Start the server
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 Open **http://localhost:8000**
+
+## Environment Variables (Production / HF Spaces)
+
+| Variable         | Required | Description                                      |
+|------------------|----------|--------------------------------------------------|
+| `DATABASE_URL`   | Yes      | Supabase PostgreSQL URL (falls back to SQLite)   |
+| `SECRET_KEY`     | Yes      | JWT signing secret                               |
+| `ADMIN_USERNAME` | No       | Admin login username (default: `sipadmin`)       |
+| `ADMIN_PASSWORD` | No       | Admin login password (default: `MITAOE@SIP2026`) |
 
 ---
 
@@ -45,22 +59,16 @@ Open **http://localhost:8000**
 ## Student Workflow
 
 1. Login → Enrollment Number + Password (default = Enrollment Number)
-2. Fill SIP Registration Form:
-   - SIP Type (Training Offline/Online, Work Based, Research, Community/Survey)
-   - Organization details, domain, dates, duration, stipend
-   - Industry/Research guide details
-3. Upload 4 documents: Enrollment Form, Annexure, Undertaking, Fees Receipt
+2. Fill SIP Registration Form (SIP Type, Org details, dates, guide info)
+3. Upload documents: Enrollment Form, Annexure, Undertaking, Fees Receipt
 4. Submit → status shows **Pending**
 5. After mentor action: **Approved** / **Rejected** / **Resubmit**
-6. On Resubmit: edit form and re-upload documents
 
 ## Mentor Workflow
 
-1. Login → Institute email + Password (default = `mentor@123`)
-2. Dashboard shows stats: total students, submitted, pending, approved, rejected
-3. Filter by status; see list of students yet to submit
-4. Click **Review** → view all details + uploaded documents
-5. Choose: **Approve** / **Request Resubmit** / **Reject** + add remarks
+1. Login → Institute email + Password
+2. Dashboard: total students, submitted, pending, approved, rejected
+3. Filter by status → click **Review** → Approve / Request Resubmit / Reject
 
 ---
 
@@ -69,22 +77,13 @@ Open **http://localhost:8000**
 ```
 sip-portal/
 ├── main.py           # FastAPI app – all routes
-├── database.py       # SQLAlchemy models (Student, Mentor, SIPRegistration)
-├── auth.py           # JWT auth + bcrypt password helpers
+├── database.py       # SQLAlchemy models
+├── auth.py           # JWT auth + bcrypt
+├── config.py         # App config (reads from env vars)
 ├── seed.py           # One-time DB seed from Excel
+├── Dockerfile        # HF Spaces Docker deployment
 ├── templates/
-│   ├── base.html
-│   ├── home.html
-│   ├── student/      # login, dashboard, change_password
-│   └── mentor/       # login, dashboard, review, change_password
-├── uploads/          # Student document uploads (per-enrollment folder)
 ├── data/
 │   └── students_mentors.xlsx
-└── sip_portal.db     # SQLite database (auto-created)
+└── uploads/          # Student document uploads
 ```
-
-## Re-seeding / Updating Student List
-
-1. Replace `data/students_mentors.xlsx` with the new file
-2. Delete `sip_portal.db`
-3. Run `python3 seed.py` again
